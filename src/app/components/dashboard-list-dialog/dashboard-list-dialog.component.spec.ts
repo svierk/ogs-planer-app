@@ -89,7 +89,7 @@ describe('DashboardListDialogComponent', () => {
     const NAME = { Klasse: '1a', Name: 'child', Vorname: 'test' };
     const CONTACT = { Telefon: undefined, Mobil: undefined };
 
-    const create = (type: ActivityTypes | InformationTypes, selection: object = {}) => {
+    const create = (type: ActivityTypes | InformationTypes, selection: object = {}, data: object = {}) => {
       Object.assign(component, {
         type,
         // The second child belongs to no class and does not take part in anything.
@@ -102,6 +102,7 @@ describe('DashboardListDialogComponent', () => {
         homework,
         childCourses,
         pickup,
+        ...data,
       });
       fixture.detectChanges();
       component.listForm.patchValue({ monthSelect: 0, yearSelect: 2027, ...selection });
@@ -179,6 +180,31 @@ describe('DashboardListDialogComponent', () => {
 
     it('should be empty for a day without participants', () => {
       expect(create(ActivityTypes.Lunch, { daySelect: 2 }).rows).toEqual([]);
+    });
+
+    it('should leave the note empty if there is none', () => {
+      const entry = { id: 123, childId: 123, day: 'Montag', participation: 1 };
+      const data = {
+        earlyCare: [{ ...entry, start: '1. Stunde' }],
+        lunch: [entry],
+        homework: [entry],
+        pickup: [{ ...entry, pickupTime: '12:00', pickupType: 'Wird abgeholt' }],
+      };
+
+      expect(create(ActivityTypes.EarlyCare, {}, data).rows[0].Hinweis).toBe('');
+      expect(create(ActivityTypes.Lunch, { classSelect: 123 }, data).rows[0].Hinweis).toBe('');
+      expect(create(ActivityTypes.Homework, { classSelect: 123 }, data).rows[0].Bemerkung).toBe('');
+      expect(create(ActivityTypes.Pickup, {}, data).rows[0].Hinweis).toBe('');
+    });
+
+    it('should not contain a pickup without a time', () => {
+      const data = { pickup: [{ id: 123, childId: 123, day: 'Montag' }] };
+
+      expect(create(ActivityTypes.Pickup, {}, data).rows).toEqual([]);
+    });
+
+    it('should not contain any lunch as long as there is no class', () => {
+      expect(create(ActivityTypes.Lunch, {}, { classes: [] }).rows).toEqual([]);
     });
   });
 
