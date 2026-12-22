@@ -56,7 +56,7 @@ Zusätzlich legt die Anwendung vor jedem Import automatisch eine Sicherung der b
 
 ## Erste Schritte
 
-Um das Projekt lokal zum Laufen zu bringen, muss man nur das Repository mit [VS Code](https://code.visualstudio.com/) öffnen, alle empfohlenen Erweiterungen installieren und `npm install` ausführen, um alle erforderlichen Abhängigkeiten zu installieren. Anschließend muss noch `npm run rebuild` für SQLite ausgeführt werden.
+Um das Projekt lokal zum Laufen zu bringen, muss man nur das Repository mit [VS Code](https://code.visualstudio.com/) öffnen, alle empfohlenen Erweiterungen installieren und `npm install` ausführen, um alle erforderlichen Abhängigkeiten zu installieren. Die native SQLite-Bibliothek liegt dem Paket `better-sqlite3` bereits fertig kompiliert für Windows, macOS und Linux bei.
 
 ### Git Hooks
 
@@ -82,7 +82,7 @@ Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssys
 
 Unter Windows wird der Anwendungsinhalt zusätzlich in ein `app.asar` Archiv gepackt. Das reduziert die Anzahl der installierten Dateien erheblich, was dort Installation und den ersten Virenscan spürbar beschleunigt. Die native SQLite-Bibliothek bleibt dabei bewusst außerhalb des Archivs (`app.asar.unpacked`), da Windows keine DLL aus einem Archiv laden kann.
 
-Der `overrides` Eintrag in der `package.json` hebt `@electron/rebuild` auf Version 4 an. Electron Forge 7 bringt sonst eine ältere Version mit, deren gebündeltes `node-gyp` Visual Studio 2026 nicht kennt – und genau das ist auf dem `windows-latest` Runner installiert. Ohne den Override schlägt das Kompilieren von `better-sqlite3` unter Windows mit `Could not find any Visual Studio installation to use` fehl.
+Der `overrides` Eintrag in der `package.json` hebt `node-gyp` auf Version 13 an, weil erst diese eine Version von `tar` ohne bekannte Sicherheitslücken verwendet. Er kann entfallen, sobald `@electron/rebuild`, das Electron Forge mitbringt, selbst `node-gyp` 13 voraussetzt.
 
 ### Code Formatierung
 
