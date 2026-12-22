@@ -1,6 +1,6 @@
 // Electron Forge only runs the makers whose platform matches the *host*, so the
-// release workflow builds every target on its own runner (see
-// .github/workflows/release.yml). Windows gets two artifacts on purpose:
+// build workflow builds every target on its own runner (see
+// .github/workflows/ci.yml). Windows gets two artifacts on purpose:
 //
 //   * the Squirrel installer, for machines where the user may install software
 //   * a plain .zip, for locked-down school machines where they may not - unpack
