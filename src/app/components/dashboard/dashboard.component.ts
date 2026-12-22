@@ -42,23 +42,37 @@ export class DashboardComponent {
   ActivityTypes = ActivityTypes;
   InformationTypes = InformationTypes;
 
-  exportDatabase() {
-    const target = this.dbService.exportDatabase();
+  async exportDatabase() {
+    try {
+      const target = await this.dbService.exportDatabase();
 
-    // Empty when the user cancelled the save dialog.
-    if (!target) return;
+      // Empty when the user cancelled the save dialog.
+      if (!target) return;
 
-    this.toastService.showSuccessToast('Export erfolgreich', `Die Datenbank wurde gespeichert unter: ${target}`);
+      this.toastService.showSuccessToast('Export erfolgreich', `Die Datenbank wurde gespeichert unter: ${target}`);
+    } catch {
+      this.toastService.showErrorToast('Export fehlgeschlagen', 'Die Datenbank konnte dort nicht gespeichert werden.');
+    }
   }
 
-  importDatabase() {
-    const source = this.dbService.importDatabase();
+  async importDatabase() {
+    try {
+      const source = await this.dbService.importDatabase();
 
-    if (source === 'invalid') {
-      this.toastService.showErrorToast('Import fehlgeschlagen', 'Die gewählte Datei ist keine gültige Datenbank.');
+      if (source === 'invalid') {
+        this.toastService.showErrorToast(
+          'Import fehlgeschlagen',
+          'Die gewählte Datei ist beschädigt oder keine Datenbank des OGS Planers. Die bisherigen Daten sind unverändert.'
+        );
+      }
+
+      // On success the app restarts, so there is no success toast to show here.
+    } catch {
+      this.toastService.showErrorToast(
+        'Import fehlgeschlagen',
+        'Die gewählte Datei konnte nicht übernommen werden. Die bisherigen Daten sind unverändert.'
+      );
     }
-
-    // On success the app restarts, so there is no success toast to show here.
   }
 
   openDialog(type?: ActivityTypes | InformationTypes) {

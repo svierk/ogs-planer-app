@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ipcRenderer } from 'electron';
 import { BehaviorSubject } from 'rxjs';
 import { Child } from '../models/child';
 import { ChildCourse } from '../models/child-course';
 import { Class } from '../models/class';
 import { ClassSchedule } from '../models/class-schedule';
 import { Course } from '../models/course';
+import { DesktopBridge } from '../models/desktop-bridge';
 import { EarlyCare } from '../models/early-care';
 import { Homework } from '../models/homework';
 import { Lunch } from '../models/lunch';
@@ -24,172 +24,171 @@ export class DbService {
   homework = new BehaviorSubject<Homework[]>([]);
   childCourses = new BehaviorSubject<any[]>([]);
   pickup = new BehaviorSubject<Pickup[]>([]);
-  ipcRenderer!: typeof ipcRenderer;
+  bridge = (globalThis as { ogsPlaner?: DesktopBridge }).ogsPlaner as DesktopBridge;
 
   constructor() {
     if (this.isElectron) {
-      this.ipcRenderer = (globalThis as any).require('electron').ipcRenderer;
-      this.ipcRenderer.on('getChildren', (event: any, children: any[]) => {
+      this.bridge.on('getChildren', (children: any[]) => {
         this.children.next(children);
       });
-      this.ipcRenderer.on('getClasses', (event: any, classes: any[]) => {
+      this.bridge.on('getClasses', (classes: any[]) => {
         this.classes.next(classes);
       });
-      this.ipcRenderer.on('getClassSchedules', (event: any, classSchedules: ClassSchedule[]) => {
+      this.bridge.on('getClassSchedules', (classSchedules: ClassSchedule[]) => {
         this.classSchedules.next(classSchedules);
       });
-      this.ipcRenderer.on('getCourses', (event: any, courses: any[]) => {
+      this.bridge.on('getCourses', (courses: any[]) => {
         this.courses.next(courses);
       });
-      this.ipcRenderer.on('getEarlyCare', (event: any, earlyCare: EarlyCare[]) => {
+      this.bridge.on('getEarlyCare', (earlyCare: EarlyCare[]) => {
         this.earlyCare.next(earlyCare);
       });
-      this.ipcRenderer.on('getLunch', (event: any, lunch: Lunch[]) => {
+      this.bridge.on('getLunch', (lunch: Lunch[]) => {
         this.lunch.next(lunch);
       });
-      this.ipcRenderer.on('getHomework', (event: any, homework: Homework[]) => {
+      this.bridge.on('getHomework', (homework: Homework[]) => {
         this.homework.next(homework);
       });
-      this.ipcRenderer.on('getChildCourses', (event: any, childCourses: any[]) => {
+      this.bridge.on('getChildCourses', (childCourses: any[]) => {
         this.childCourses.next(childCourses);
       });
-      this.ipcRenderer.on('getPickup', (event: any, pickup: Pickup[]) => {
+      this.bridge.on('getPickup', (pickup: Pickup[]) => {
         this.pickup.next(pickup);
       });
     }
   }
 
   get isElectron(): boolean {
-    return !!(globalThis as any)?.process?.type;
+    return !!this.bridge;
   }
 
   getChildren() {
-    this.ipcRenderer.send('getChildren');
+    this.bridge.send('getChildren');
   }
 
   createChild(child: Child) {
-    this.ipcRenderer.send('createChild', child);
+    this.bridge.send('createChild', child);
   }
 
   updateChild(child: Child) {
-    this.ipcRenderer.send('updateChild', child);
+    this.bridge.send('updateChild', child);
   }
 
   deleteChild(id: number) {
-    this.ipcRenderer.send('deleteChild', id);
+    this.bridge.send('deleteChild', id);
   }
 
   getClasses() {
-    this.ipcRenderer.send('getClasses');
+    this.bridge.send('getClasses');
   }
 
   createClass(classItem: Class) {
-    this.ipcRenderer.send('createClass', classItem);
+    this.bridge.send('createClass', classItem);
   }
 
   updateClass(classItem: Class) {
-    this.ipcRenderer.send('updateClass', classItem);
+    this.bridge.send('updateClass', classItem);
   }
 
   deleteClass(id: number) {
-    this.ipcRenderer.send('deleteClass', id);
+    this.bridge.send('deleteClass', id);
   }
 
   getClassSchedules() {
-    this.ipcRenderer.send('getClassSchedules');
+    this.bridge.send('getClassSchedules');
   }
 
   getCourses() {
-    this.ipcRenderer.send('getCourses');
+    this.bridge.send('getCourses');
   }
 
   createCourse(course: Course) {
-    this.ipcRenderer.send('createCourse', course);
+    this.bridge.send('createCourse', course);
   }
 
   updateCourse(course: Course) {
-    this.ipcRenderer.send('updateCourse', course);
+    this.bridge.send('updateCourse', course);
   }
 
   deleteCourse(id: number) {
-    this.ipcRenderer.send('deleteCourse', id);
+    this.bridge.send('deleteCourse', id);
   }
 
   getEarlyCare() {
-    this.ipcRenderer.send('getEarlyCare');
+    this.bridge.send('getEarlyCare');
   }
 
   createEarlyCare(items: EarlyCare[]) {
-    this.ipcRenderer.send('createEarlyCare', items);
+    this.bridge.send('createEarlyCare', items);
   }
 
   updateEarlyCare(items: EarlyCare[]) {
-    this.ipcRenderer.send('updateEarlyCare', items);
+    this.bridge.send('updateEarlyCare', items);
   }
 
   getLunch() {
-    this.ipcRenderer.send('getLunch');
+    this.bridge.send('getLunch');
   }
 
   createLunch(items: Lunch[]) {
-    this.ipcRenderer.send('createLunch', items);
+    this.bridge.send('createLunch', items);
   }
 
   updateLunch(items: Lunch[]) {
-    this.ipcRenderer.send('updateLunch', items);
+    this.bridge.send('updateLunch', items);
   }
 
   getHomework() {
-    this.ipcRenderer.send('getHomework');
+    this.bridge.send('getHomework');
   }
 
   createHomework(items: Homework[]) {
-    this.ipcRenderer.send('createHomework', items);
+    this.bridge.send('createHomework', items);
   }
 
   updateHomework(items: Homework[]) {
-    this.ipcRenderer.send('updateHomework', items);
+    this.bridge.send('updateHomework', items);
   }
 
   getChildCourses() {
-    this.ipcRenderer.send('getChildCourses');
+    this.bridge.send('getChildCourses');
   }
 
   createChildCourses(courseInfo: ChildCourse[]) {
-    this.ipcRenderer.send('createChildCourses', courseInfo);
+    this.bridge.send('createChildCourses', courseInfo);
   }
 
   updateChildCourses(courses: ChildCourse[] | number) {
-    this.ipcRenderer.send('updateChildCourses', courses);
+    this.bridge.send('updateChildCourses', courses);
   }
 
   getPickup() {
-    this.ipcRenderer.send('getPickup');
+    this.bridge.send('getPickup');
   }
 
   createPickup(items: Pickup[]) {
-    this.ipcRenderer.send('createPickup', items);
+    this.bridge.send('createPickup', items);
   }
 
   updatePickup(items: Pickup[]) {
-    this.ipcRenderer.send('updatePickup', items);
+    this.bridge.send('updatePickup', items);
   }
 
   /**
    * Writes a copy of the live database wherever the user picks.
    * @returns the chosen path, or '' if the save dialog was cancelled
    */
-  exportDatabase(): string {
-    return this.isElectron ? (this.ipcRenderer.sendSync('exportDatabase') as string) : '';
+  async exportDatabase(): Promise<string> {
+    return this.isElectron ? this.bridge.exportDatabase() : '';
   }
 
   /**
    * Replaces the live database with a previously exported one. On success the
    * app restarts, so nothing after this call runs.
-   * @returns the chosen path, '' if cancelled, or 'invalid' if the file is not
-   * a SQLite database
+   * @returns '' if cancelled, or 'invalid' if the file is not a usable database
+   * of this app
    */
-  importDatabase(): string {
-    return this.isElectron ? (this.ipcRenderer.sendSync('importDatabase') as string) : '';
+  async importDatabase(): Promise<string> {
+    return this.isElectron ? this.bridge.importDatabase() : '';
   }
 }
