@@ -54,7 +54,7 @@ function onReady() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
 
-  win.loadFile(path.join(__dirname, 'dist/ogs-planer-app/browser/index.html'));
+  void win.loadFile(path.join(__dirname, 'dist/ogs-planer-app/browser/index.html'));
 
   // include following line to open the chrome dev tools on app start
   // win.webContents.openDevTools();

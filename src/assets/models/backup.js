@@ -30,8 +30,11 @@ function createBackup(dbPath, directory) {
   const target = path.join(directory, `ogs-planer-sicherung-${timestamp}.db`);
   fs.copyFileSync(dbPath, target, fs.constants.COPYFILE_EXCL);
 
-  const backups = fs.readdirSync(directory).filter((name) => BACKUP_NAME.test(name));
-  for (const name of backups.sort().slice(0, -MAX_BACKUPS)) fs.rmSync(path.join(directory, name));
+  const backups = fs
+    .readdirSync(directory)
+    .filter((name) => BACKUP_NAME.test(name))
+    .toSorted((a, b) => a.localeCompare(b));
+  for (const name of backups.slice(0, -MAX_BACKUPS)) fs.rmSync(path.join(directory, name));
 
   return target;
 }
@@ -40,8 +43,8 @@ function checkDatabase(db) {
   if (db.pragma('integrity_check', { simple: true }) !== 'ok') throw new InvalidDatabaseError('database is damaged');
 
   for (const [table, columns] of Object.entries(REQUIRED_COLUMNS)) {
-    const existing = db.pragma(`table_info(${table})`).map((column) => column.name);
-    if (!columns.every((column) => existing.includes(column))) {
+    const existing = new Set(db.pragma(`table_info(${table})`).map((column) => column.name));
+    if (!columns.every((column) => existing.has(column))) {
       throw new InvalidDatabaseError(`table ${table} is missing or incomplete`);
     }
   }
