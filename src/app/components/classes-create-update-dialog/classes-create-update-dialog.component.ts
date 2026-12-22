@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
@@ -77,7 +78,7 @@ export class ClassesCreateUpdateDialogComponent implements OnInit {
     const data = inject<MatDialogConfig>(MAT_DIALOG_DATA);
 
     this.classItem = data as Class;
-    this.dbService.classSchedules.subscribe((value) => {
+    this.dbService.classSchedules.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.classSchedules = value;
     });
   }

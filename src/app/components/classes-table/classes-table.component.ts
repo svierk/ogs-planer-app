@@ -2,11 +2,13 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   ViewChild,
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSort, Sort, MatSortHeader } from '@angular/material/sort';
 import {
   MatTableDataSource,
@@ -66,12 +68,13 @@ export class ClassesTableComponent implements AfterViewInit, OnInit {
   readonly dbService = inject(DbService);
   readonly searchService = inject(SearchService);
   readonly cdr = inject(ChangeDetectorRef);
+  readonly destroyRef = inject(DestroyRef);
   classes: Class[] = [];
   displayedColumns: string[] = ['name', 'teacher', 'actions'];
   dataSource!: MatTableDataSource<Class>;
 
   ngOnInit() {
-    this.dbService.classes.subscribe((value) => {
+    this.dbService.classes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.classes = value;
       this.dataSource = new MatTableDataSource(this.classes);
       this.sortData({ active: 'name', direction: 'asc' });
