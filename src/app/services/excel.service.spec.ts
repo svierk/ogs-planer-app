@@ -47,39 +47,39 @@ describe('ExcelService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should export excel', () => {
+  it('should export excel', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'export').and.callThrough();
 
     // when
-    service.export([{ test: 'test' }], 'file name', 'heading');
+    await service.export([{ test: 'test' }], 'file name', 'heading');
 
     // then
     expect(service.export).toHaveBeenCalledTimes(1);
     expect(service.download).toHaveBeenCalledTimes(1);
   });
 
-  it('should show error toast for empty list', () => {
+  it('should show error toast for empty list', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'export').and.callThrough();
 
     // when
-    service.export([], '', '');
+    await service.export([], '', '');
 
     // then
     expect(service.export).toHaveBeenCalledTimes(1);
     expect(service.download).toHaveBeenCalledTimes(0);
   });
 
-  it('should export activities excel', () => {
+  it('should export activities excel', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'exportActivities').and.callThrough();
 
     // when
-    service.exportActivities({
+    await service.exportActivities({
       child: children[0],
       childClass: classes.find((c) => c.id === Number.parseInt(children[0]?.classId as string)),
       classSchedules: classSchedules,
@@ -96,38 +96,38 @@ describe('ExcelService', () => {
     expect(service.download).toHaveBeenCalledTimes(1);
   });
 
-  it('should show error toast for missing activities', () => {
+  it('should show error toast for missing activities', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'exportActivities').and.callThrough();
 
     // when
-    service.exportActivities({});
+    await service.exportActivities({});
 
     // then
     expect(service.exportActivities).toHaveBeenCalledTimes(1);
     expect(service.download).toHaveBeenCalledTimes(0);
   });
 
-  it('should export excel with wide content', () => {
+  it('should export excel with wide content', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'export').and.callThrough();
 
     // when
-    service.export([{ Spalte: 'Ein sehr langer Wert der breiter ist' }], 'file name', 'heading');
+    await service.export([{ Spalte: 'Ein sehr langer Wert der breiter ist' }], 'file name', 'heading');
 
     // then
     expect(service.export).toHaveBeenCalledTimes(1);
     expect(service.download).toHaveBeenCalledTimes(1);
   });
 
-  it('should export excel with empty values', () => {
+  it('should export excel with empty values', async () => {
     // given - optional columns are NULL in the database when nothing was entered
     const download = spyOn(service, 'download');
 
     // when
-    service.export([{ Name: 'test', Telefon: null, Mobil: undefined }], 'file name', 'heading');
+    await service.export([{ Name: 'test', Telefon: null, Mobil: undefined }], 'file name', 'heading');
 
     // then
     expect(download).toHaveBeenCalledTimes(1);
@@ -138,13 +138,13 @@ describe('ExcelService', () => {
     expect(sheet['B3']?.v ?? '').toBe('');
   });
 
-  it('should export activities excel without class schedules', () => {
+  it('should export activities excel without class schedules', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'exportActivities').and.callThrough();
 
     // when
-    service.exportActivities({
+    await service.exportActivities({
       child: children[0],
       childClass: classes.find((c) => c.id === Number.parseInt(children[0]?.classId as string)),
       courses: courses,
@@ -160,13 +160,13 @@ describe('ExcelService', () => {
     expect(service.download).toHaveBeenCalledTimes(1);
   });
 
-  it('should show error toast for missing class assignment', () => {
+  it('should show error toast for missing class assignment', async () => {
     // given
     spyOn(service, 'download');
     spyOn(service, 'exportActivities').and.callThrough();
 
     // when
-    service.exportActivities({
+    await service.exportActivities({
       child: children[0],
       childClass: undefined,
       classSchedules: classSchedules,
@@ -184,8 +184,7 @@ describe('ExcelService', () => {
   });
 
   describe('download', () => {
-    // XLSX is imported as a module namespace, which is frozen - spyOn cannot
-    // replace writeFile. Without `fs` it takes the browser download path and
+    // A module namespace is frozen - spyOn cannot replace writeFile. Without `fs` it takes the browser download path and
     // clicks an <a download>, so intercept that click: its `download`
     // attribute is exactly the name the user ends up seeing.
     let downloadName: string | undefined;
@@ -203,17 +202,17 @@ describe('ExcelService', () => {
       });
     });
 
-    it('should sanitize a file name that windows would reject', () => {
+    it('should sanitize a file name that windows would reject', async () => {
       // when - "1/2 a" is a class name a user can actually type
-      service.download(workbookWithSheet(), 'Mittagessen_2026_Juli_Montag_1/2 a');
+      await service.download(workbookWithSheet(), 'Mittagessen_2026_Juli_Montag_1/2 a');
 
       // then
       expect(downloadName).toBe('Mittagessen_2026_Juli_Montag_1_2 a.xlsx');
     });
 
-    it('should keep the name relative so electron prompts for the target', () => {
+    it('should keep the name relative so electron prompts for the target', async () => {
       // when
-      service.download(workbookWithSheet(), 'Kurse');
+      await service.download(workbookWithSheet(), 'Kurse');
 
       // then
       expect(downloadName).toBe('Kurse.xlsx');

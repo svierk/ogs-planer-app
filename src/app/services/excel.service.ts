@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { Injectable, inject } from '@angular/core';
-import * as XLSX from 'xlsx-js-style';
+import type * as XLSX from 'xlsx-js-style';
 import { ActivityTypes } from '../models/activity-types';
 import { Child } from '../models/child';
 import { ChildCourse } from '../models/child-course';
@@ -22,17 +22,19 @@ const EXCEL_EXTENSION = '.xlsx'; // excel file extension
 export class ExcelService {
   readonly toastService = inject(ToastService);
 
-  export(element: any[], fileName: string, heading: string) {
+  async export(element: any[], fileName: string, heading: string) {
     if (!element || element.length === 0) {
       this.toastService.showErrorToast('Erstellen fehlgeschlagen', 'Liste würde keine Einträge enthalten.');
       return;
     }
 
+    const { utils } = await this.loadXlsx();
+
     // generate workbook
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    const wb: XLSX.WorkBook = utils.book_new();
 
     // generate worksheet
-    const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(element, { origin: 1 } as XLSX.JSON2SheetOpts);
+    const ws: XLSX.WorkSheet = utils.json_to_sheet(element, { origin: 1 } as XLSX.JSON2SheetOpts);
 
     // count available columns
     const colCount = Object.keys(element[0] as object).length;
@@ -66,10 +68,10 @@ export class ExcelService {
     ws['!merges'].push(merge);
 
     // add worksheet to workbook
-    XLSX.utils.book_append_sheet(wb, ws, 'Liste');
+    utils.book_append_sheet(wb, ws, 'Liste');
 
     // add heading row
-    XLSX.utils.sheet_add_json(wb.Sheets['Liste'], [{ note: heading }], {
+    utils.sheet_add_json(wb.Sheets['Liste'], [{ note: heading }], {
       header: ['note'],
       skipHeader: true,
       origin: 0,
@@ -77,10 +79,10 @@ export class ExcelService {
     ws['A1'].s = { alignment: { horizontal: 'center', vertical: 'center' }, font: { sz: 20 } };
     ws['!rows'] = [{ hpt: 50 }];
 
-    this.download(wb, fileName);
+    await this.download(wb, fileName);
   }
 
-  exportActivities(data: any) {
+  async exportActivities(data: any) {
     if (!data?.earlyCare?.length) {
       this.toastService.showErrorToast('Download fehlgeschlagen', 'Es wurden noch keine Aktivitäten gespeichert.');
       return;
@@ -110,8 +112,10 @@ export class ExcelService {
     const pu = (day: string) => pickup.find((i) => i.day === day);
     const cs = (day: string) => classSchedules.find((i) => i.day === day);
 
+    const { utils } = await this.loadXlsx();
+
     // generate workbook and worksheet data
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    const wb: XLSX.WorkBook = utils.book_new();
     wb.SheetNames.push('Liste');
 
     const ws_data = [
@@ -129,7 +133,7 @@ export class ExcelService {
 
     // create worksheet from array
     const colCount = 6;
-    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(ws_data, { origin: 1 } as XLSX.JSON2SheetOpts);
+    const ws: XLSX.WorkSheet = utils.aoa_to_sheet(ws_data, { origin: 1 } as XLSX.JSON2SheetOpts);
 
     // create array of column names, e.g. ['A2','B2'], and default column widths
     const colNames = [];
@@ -160,7 +164,7 @@ export class ExcelService {
     wb.Sheets['Liste'] = ws;
 
     // add heading row
-    XLSX.utils.sheet_add_json(wb.Sheets['Liste'], [{ note: `${child.firstName} ${child.lastName}` }], {
+    utils.sheet_add_json(wb.Sheets['Liste'], [{ note: `${child.firstName} ${child.lastName}` }], {
       header: ['note'],
       skipHeader: true,
       origin: 0,
@@ -168,19 +172,25 @@ export class ExcelService {
     ws['A1'].s = { alignment: { horizontal: 'center', vertical: 'center' }, font: { sz: 20 } };
     ws['!rows'] = [{ hpt: 50 }];
 
-    this.download(wb, `Aktivitäten_${child.firstName}_${child.lastName}`);
+    await this.download(wb, `Aktivitäten_${child.firstName}_${child.lastName}`);
   }
 
   /**
-   * The Angular bundle has no `fs`, so XLSX.writeFile hands the workbook to the
+   * The Angular bundle has no `fs`, so writeFile hands the workbook to the
    * browser download path (`<a download>`). Electron turns that into its own
    * native save dialog, which is where the user picks the target directory -
    * so this must stay a bare file name. An absolute path would end up *inside*
    * the name, because Chromium replaces the separators in a download
    * attribute.
    */
-  download(workbook: XLSX.WorkBook, fileName: string) {
-    XLSX.writeFile(workbook, `${sanitizeFileName(fileName)}${EXCEL_EXTENSION}`);
+  async download(workbook: XLSX.WorkBook, fileName: string) {
+    const { writeFile } = await this.loadXlsx();
+    writeFile(workbook, `${sanitizeFileName(fileName)}${EXCEL_EXTENSION}`);
+  }
+
+  /** The library makes up almost half of the code, so it is only loaded for a download. */
+  private loadXlsx() {
+    return import('../utils/xlsx');
   }
 
   private buildParticipationRow(

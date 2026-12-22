@@ -242,7 +242,7 @@ export class DashboardListDialogComponent implements OnInit {
       }
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       this.getFileName(ActivityTypes.EarlyCare, selectedMonth, selectedDay, selectedClass),
       this.getFileHeading(ActivityTypes.EarlyCare, selectedDay, selectedClass)
@@ -276,7 +276,7 @@ export class DashboardListDialogComponent implements OnInit {
       }
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       this.getFileName(ActivityTypes.Lunch, selectedMonth, selectedDay, selectedClass),
       this.getFileHeading(ActivityTypes.Lunch, selectedDay, selectedClass, classScheduleForDay?.lunchTime)
@@ -310,7 +310,7 @@ export class DashboardListDialogComponent implements OnInit {
       }
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       this.getFileName(ActivityTypes.Homework, selectedMonth, selectedDay, selectedClass),
       this.getFileHeading(ActivityTypes.Homework, selectedDay, selectedClass, classScheduleForDay?.homeworkTime)
@@ -340,7 +340,7 @@ export class DashboardListDialogComponent implements OnInit {
       list.push(item);
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       this.getFileName('Kursliste', selectedMonth, selectedDay, selectedCourse),
       this.getFileHeading('Kursliste', selectedDay, selectedCourse)
@@ -383,7 +383,7 @@ export class DashboardListDialogComponent implements OnInit {
       }
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       this.getFileName(ActivityTypes.Pickup, selectedMonth, selectedDay, selectedClass),
       this.getFileHeading(ActivityTypes.Pickup, selectedDay, selectedClass)
@@ -412,7 +412,7 @@ export class DashboardListDialogComponent implements OnInit {
       list.push(item);
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       `Notfallkontakte${selectedClass ? '_' + selectedClass?.name : ''}`,
       `Notfallkontakte ${selectedClass ? selectedClass?.name : ''}`
@@ -441,7 +441,7 @@ export class DashboardListDialogComponent implements OnInit {
       list.push(item);
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       `Abholberechtigungen${selectedClass ? '_' + selectedClass?.name : ''}`,
       `Abholberechtigungen ${selectedClass ? selectedClass?.name : ''}`
@@ -470,7 +470,7 @@ export class DashboardListDialogComponent implements OnInit {
       list.push(item);
     });
 
-    this.excelService.export(
+    void this.excelService.export(
       list,
       `Allergien${selectedClass ? '_' + selectedClass?.name : ''}`,
       `Allergien ${selectedClass ? selectedClass?.name : ''}`
