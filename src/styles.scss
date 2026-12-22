@@ -10,25 +10,27 @@ $spacers: (
   64: $spacer * 4,
 );
 
-@import 'bootstrap/scss/_functions';
-@import 'bootstrap/scss/_variables';
-@import 'bootstrap/scss/_mixins';
-
 $enable-dark-mode: false;
 
-@import 'bootstrap/scss/maps';
-@import 'bootstrap/scss/_utilities';
-@import 'bootstrap/scss/_root';
-@import 'bootstrap/scss/_reboot';
-@import 'bootstrap/scss/_toasts';
-@import 'bootstrap/scss/_buttons';
-@import 'bootstrap/scss/utilities/_api';
-
-$toast-header-background-color: rgba($white, 0.5);
-$toast-color: $white;
+$toast-header-background-color: rgba(#fff, 0.5);
+$toast-color: #fff;
 $toast-header-color: #333;
 
-@import 'bootstrap/scss/bootstrap';
+// Only the parts of Bootstrap that the templates use, in the order of bootstrap.scss.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/utilities/api';
 
 // An icon font must not swap: until it is loaded, the page would show the names
 // of the icons, e.g. "event_available", as text. The rule is meant for text fonts.
