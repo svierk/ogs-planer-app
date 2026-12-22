@@ -1,7 +1,7 @@
 {
   "name": "ogs-planer-app",
   "productName": "OGS Planer",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Planungstool für den Ganztagsbereich einer Grundschule",
   "author": {
     "name": "Sebastiano Schwarz",
