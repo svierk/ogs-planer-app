@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
@@ -100,32 +101,32 @@ export class DashboardListDialogComponent implements OnInit {
     const data = inject<MatDialogConfig>(MAT_DIALOG_DATA);
 
     this.type = data as unknown as ActivityTypes | InformationTypes;
-    this.dbService.children.subscribe((value) => {
+    this.dbService.children.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.children = value;
     });
-    this.dbService.classes.subscribe((value) => {
+    this.dbService.classes.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.classes = value;
       this.classes.sort((a, b) => a.name.localeCompare(b.name));
     });
-    this.dbService.classSchedules.subscribe((value) => {
+    this.dbService.classSchedules.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.classSchedules = value;
     });
-    this.dbService.courses.subscribe((value) => {
+    this.dbService.courses.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.courses = value;
     });
-    this.dbService.earlyCare.subscribe((value) => {
+    this.dbService.earlyCare.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.earlyCare = value;
     });
-    this.dbService.lunch.subscribe((value) => {
+    this.dbService.lunch.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.lunch = value;
     });
-    this.dbService.homework.subscribe((value) => {
+    this.dbService.homework.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.homework = value;
     });
-    this.dbService.childCourses.subscribe((value) => {
+    this.dbService.childCourses.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.childCourses = value;
     });
-    this.dbService.pickup.subscribe((value) => {
+    this.dbService.pickup.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.pickup = value;
     });
   }

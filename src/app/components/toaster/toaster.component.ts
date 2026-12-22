@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastEvent } from 'src/app/models/toast-event';
 import { ToastService } from 'src/app/services/toast.service';
 import { ToastComponent } from '../toast/toast.component';
@@ -14,6 +15,7 @@ import { ToastComponent } from '../toast/toast.component';
 export class ToasterComponent implements OnInit {
   readonly toastService = inject(ToastService);
   readonly cdr = inject(ChangeDetectorRef);
+  readonly destroyRef = inject(DestroyRef);
 
   currentToasts: ToastEvent[] = [];
 
@@ -22,7 +24,7 @@ export class ToasterComponent implements OnInit {
   }
 
   subscribeToToasts() {
-    this.toastService.toastEvents.subscribe((toasts) => {
+    this.toastService.toastEvents.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toasts) => {
       const currentToast: ToastEvent = {
         type: toasts.type,
         title: toasts.title,

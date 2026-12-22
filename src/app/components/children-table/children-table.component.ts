@@ -2,11 +2,13 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   ViewChild,
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSort, Sort, MatSortHeader } from '@angular/material/sort';
 import {
   MatTableDataSource,
@@ -84,6 +86,7 @@ export class ChildrenTableComponent implements AfterViewInit, OnInit {
   readonly excelService = inject(ExcelService);
   readonly searchService = inject(SearchService);
   readonly cdr = inject(ChangeDetectorRef);
+  readonly destroyRef = inject(DestroyRef);
   children: Child[] = [];
   classes: Class[] = [];
   classSchedules: ClassSchedule[] = [];
@@ -97,35 +100,35 @@ export class ChildrenTableComponent implements AfterViewInit, OnInit {
   dataSource!: MatTableDataSource<Child>;
 
   ngOnInit() {
-    this.dbService.children.subscribe((value) => {
+    this.dbService.children.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.children = value;
       this.dataSource = new MatTableDataSource(this.children);
       this.sortData({ active: 'firstName', direction: 'asc' });
       this.cdr.detectChanges();
     });
-    this.dbService.classes.subscribe((value) => {
+    this.dbService.classes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.classes = value;
       this.cdr.detectChanges();
     });
-    this.dbService.classSchedules.subscribe((value) => {
+    this.dbService.classSchedules.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.classSchedules = value;
     });
-    this.dbService.courses.subscribe((value) => {
+    this.dbService.courses.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.courses = value;
     });
-    this.dbService.earlyCare.subscribe((value) => {
+    this.dbService.earlyCare.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.earlyCare = value;
     });
-    this.dbService.lunch.subscribe((value) => {
+    this.dbService.lunch.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.lunch = value;
     });
-    this.dbService.homework.subscribe((value) => {
+    this.dbService.homework.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.homework = value;
     });
-    this.dbService.childCourses.subscribe((value) => {
+    this.dbService.childCourses.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.childCourses = value;
     });
-    this.dbService.pickup.subscribe((value) => {
+    this.dbService.pickup.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.pickup = value;
     });
   }

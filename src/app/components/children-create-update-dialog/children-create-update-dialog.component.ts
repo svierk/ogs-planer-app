@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
@@ -57,7 +58,7 @@ export class ChildrenCreateUpdateDialogComponent implements OnInit {
     const data = inject<MatDialogConfig>(MAT_DIALOG_DATA);
 
     this.child = data as Child;
-    this.dbService.classes.subscribe((value) => {
+    this.dbService.classes.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.classes = value;
       this.classes.sort((a, b) => a.name.localeCompare(b.name));
     });
