@@ -30,7 +30,11 @@ $toast-header-color: #333;
 
 @import 'bootstrap/scss/bootstrap';
 
+// An icon font must not swap: until it is loaded, the page would show the names
+// of the icons, e.g. "event_available", as text. The rule is meant for text fonts.
 @font-face {
+  /* stylelint-disable-next-line sonar/font-display-non-blocking */
+  font-display: block;
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
