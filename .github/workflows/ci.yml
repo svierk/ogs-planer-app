@@ -78,7 +78,13 @@ jobs:
   package:
     name: Package (${{ matrix.os }})
     needs: build
-    runs-on: ${{ matrix.os }}
+    # The rpm maker (electron-installer-redhat 4.0.0) does not support the
+    # build directory layout of rpm 4.20 and later, which ubuntu-latest ships
+    # since its move to Ubuntu 26.04: rpmbuild fails in %install. Linux
+    # packages are therefore built on Ubuntu 24.04 until the maker supports
+    # it. The matrix value stays ubuntu-latest, so the required check keeps
+    # its name.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubuntu-24.04' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
