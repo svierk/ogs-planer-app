@@ -1,9 +1,9 @@
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivityTypes } from 'src/app/models/activity-types';
 import { Child } from 'src/app/models/child';
@@ -52,13 +52,12 @@ describe('DashboardListDialogComponent', () => {
 
   beforeEach(() => {
     const excelService: Partial<ExcelService> = {
-      export: jasmine.createSpy('export'),
+      export: vi.fn().mockName('export'),
     };
 
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatDialogModule,
         MatInputModule,
         MatSelectModule,
@@ -66,8 +65,13 @@ describe('DashboardListDialogComponent', () => {
         DashboardListDialogComponent,
       ],
       providers: [
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        { provide: MatDialogRef, useFactory: () => jasmine.createSpyObj('MatDialogRef', ['close', 'afterClosed']) },
+        {
+          provide: MatDialogRef,
+          useFactory: () => ({
+            close: vi.fn().mockName('MatDialogRef.close'),
+            afterClosed: vi.fn().mockName('MatDialogRef.afterClosed'),
+          }),
+        },
         {
           provide: MAT_DIALOG_DATA,
           useValue: null,
@@ -107,7 +111,7 @@ describe('DashboardListDialogComponent', () => {
       fixture.detectChanges();
       component.listForm.patchValue({ monthSelect: 0, yearSelect: 2027, ...selection });
       fixture.debugElement.nativeElement.querySelector('button[type="submit"]').click();
-      const [rows, fileName, heading] = (TestBed.inject(ExcelService).export as jasmine.Spy).calls.mostRecent().args;
+      const [rows, fileName, heading] = vi.mocked(TestBed.inject(ExcelService).export as Mock).mock.lastCall!;
       return { rows, fileName, heading };
     };
 
@@ -217,7 +221,7 @@ describe('DashboardListDialogComponent', () => {
       fixture.detectChanges();
       component.listForm.patchValue(selection);
       component.submit();
-      const [rows, fileName] = (TestBed.inject(ExcelService).export as jasmine.Spy).calls.mostRecent().args as [
+      const [rows, fileName] = vi.mocked(TestBed.inject(ExcelService).export as Mock).mock.lastCall as [
         object[],
         string,
       ];

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,9 +8,11 @@ import { ClassesCreateUpdateActionComponent } from './classes-create-update-acti
 describe('ClassesCreateUpdateActionComponent', () => {
   let component: ClassesCreateUpdateActionComponent;
   let fixture: ComponentFixture<ClassesCreateUpdateActionComponent>;
-  let dialogSpy: jasmine.Spy;
-  // eslint-disable-next-line jasmine/no-unsafe-spy
-  const dialogRefSpyObj: MatDialogRef<unknown, unknown> = jasmine.createSpyObj({ afterClosed: of({}), close: null });
+  let dialogSpy: Mock;
+  const dialogRefSpyObj = {
+    afterClosed: vi.fn().mockReturnValue(of({})),
+    close: vi.fn().mockReturnValue(null),
+  } as unknown as MatDialogRef<unknown>;
   dialogRefSpyObj.componentInstance = { body: '' };
 
   beforeEach(() => {
@@ -19,7 +22,7 @@ describe('ClassesCreateUpdateActionComponent', () => {
     fixture = TestBed.createComponent(ClassesCreateUpdateActionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    dialogSpy = spyOn(TestBed.inject(MatDialog), 'open').and.returnValue(dialogRefSpyObj);
+    dialogSpy = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj);
   });
 
   it('should create', () => {

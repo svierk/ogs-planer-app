@@ -3,7 +3,6 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ClassesCreateUpdateActionComponent } from '../classes-create-update-action/classes-create-update-action.component';
 import { ClassesTableComponent } from '../classes-table/classes-table.component';
@@ -17,7 +16,6 @@ describe('ClassesComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatDialogModule,
         MatFormFieldModule,
         MatInputModule,

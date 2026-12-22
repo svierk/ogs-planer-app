@@ -3,7 +3,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DbService } from 'src/app/services/db.service';
 import { ChildrenCreateUpdateDialogComponent } from './children-create-update-dialog.component';
@@ -16,7 +15,6 @@ describe('ChildrenCreateUpdateDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatDialogModule,
         MatInputModule,
         MatSelectModule,
@@ -24,8 +22,13 @@ describe('ChildrenCreateUpdateDialogComponent', () => {
         ChildrenCreateUpdateDialogComponent,
       ],
       providers: [
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        { provide: MatDialogRef, useFactory: () => jasmine.createSpyObj('MatDialogRef', ['close', 'afterClosed']) },
+        {
+          provide: MatDialogRef,
+          useFactory: () => ({
+            close: vi.fn().mockName('MatDialogRef.close'),
+            afterClosed: vi.fn().mockName('MatDialogRef.afterClosed'),
+          }),
+        },
         {
           provide: MAT_DIALOG_DATA,
           useValue: null,
@@ -44,9 +47,9 @@ describe('ChildrenCreateUpdateDialogComponent', () => {
 
   it('should create child', () => {
     // given
-    spyOn(component.dbService, 'createChild');
-    spyOn(component.dbService, 'getChildren');
-    spyOn(component, 'submit').and.callThrough();
+    vi.spyOn(component.dbService, 'createChild').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getChildren').mockReturnValue(undefined);
+    vi.spyOn(component, 'submit');
     component.firstName?.setValue('test');
     component.lastName?.setValue('child');
 
@@ -62,9 +65,9 @@ describe('ChildrenCreateUpdateDialogComponent', () => {
 
   it('should update child', () => {
     // given
-    spyOn(component.dbService, 'updateChild');
-    spyOn(component.dbService, 'getChildren');
-    spyOn(component, 'submit').and.callThrough();
+    vi.spyOn(component.dbService, 'updateChild').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getChildren').mockReturnValue(undefined);
+    vi.spyOn(component, 'submit');
     component.firstName?.setValue('test');
     component.lastName?.setValue('child');
     component.child = {

@@ -6,7 +6,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HomeworkTimes } from 'src/app/models/homework-times';
 import { LunchTimes } from 'src/app/models/lunch-times';
@@ -21,7 +20,6 @@ describe('ClassesCreateUpdateDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatCardModule,
         MatDialogModule,
         MatIconModule,
@@ -32,8 +30,13 @@ describe('ClassesCreateUpdateDialogComponent', () => {
         ClassesCreateUpdateDialogComponent,
       ],
       providers: [
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        { provide: MatDialogRef, useFactory: () => jasmine.createSpyObj('MatDialogRef', ['close', 'afterClosed']) },
+        {
+          provide: MatDialogRef,
+          useFactory: () => ({
+            close: vi.fn().mockName('MatDialogRef.close'),
+            afterClosed: vi.fn().mockName('MatDialogRef.afterClosed'),
+          }),
+        },
         {
           provide: MAT_DIALOG_DATA,
           useValue: null,
@@ -52,10 +55,10 @@ describe('ClassesCreateUpdateDialogComponent', () => {
 
   it('should create class', () => {
     // given
-    spyOn(component.dbService, 'createClass');
-    spyOn(component.dbService, 'getClasses');
-    spyOn(component.dbService, 'getClassSchedules');
-    spyOn(component, 'submit').and.callThrough();
+    vi.spyOn(component.dbService, 'createClass').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getClasses').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getClassSchedules').mockReturnValue(undefined);
+    vi.spyOn(component, 'submit');
     component.name?.setValue('1a');
     component.teacher?.setValue('teacher');
 
@@ -71,10 +74,10 @@ describe('ClassesCreateUpdateDialogComponent', () => {
 
   it('should update class', () => {
     // given
-    spyOn(component.dbService, 'updateClass');
-    spyOn(component.dbService, 'getClasses');
-    spyOn(component.dbService, 'getClassSchedules');
-    spyOn(component, 'submit').and.callThrough();
+    vi.spyOn(component.dbService, 'updateClass').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getClasses').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getClassSchedules').mockReturnValue(undefined);
+    vi.spyOn(component, 'submit');
     component.name?.setValue('1a');
     component.classItem = {
       name: '1a',

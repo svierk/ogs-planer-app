@@ -29,7 +29,7 @@ describe('ToastComponent', () => {
 
     // when
     fixture.detectChanges();
-    spyOn(component.toast, 'dispose');
+    vi.spyOn(component.toast, 'dispose').mockReturnValue(undefined);
 
     // then
     expect(component).toBeTruthy();
@@ -41,12 +41,12 @@ describe('ToastComponent', () => {
     fixture.componentRef.setInput('type', EventTypes.Info);
     fixture.componentRef.setInput('title', 'infp');
     fixture.componentRef.setInput('message', 'info');
-    spyOn(component.disposeEvent, 'emit');
+    vi.spyOn(component.disposeEvent, 'emit').mockReturnValue(undefined);
     const button = debugElement.nativeElement.querySelector('button');
 
     // when
     fixture.detectChanges();
-    spyOn(component.toast, 'dispose');
+    vi.spyOn(component.toast, 'dispose').mockReturnValue(undefined);
     button.click();
     fixture.detectChanges();
 

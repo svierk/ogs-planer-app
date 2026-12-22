@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Child } from '../models/child';
 import { ChildCourse } from '../models/child-course';
@@ -8,6 +9,7 @@ import { EarlyCare } from '../models/early-care';
 import { Homework } from '../models/homework';
 import { Lunch } from '../models/lunch';
 import { Pickup } from '../models/pickup';
+import { DesktopBridge } from '../models/desktop-bridge';
 import { DbService } from './db.service';
 
 describe('DbService', () => {
@@ -22,7 +24,7 @@ describe('DbService', () => {
 
   it('should be created', () => {
     // given
-    const spy = spyOnProperty(service, 'isElectron').and.returnValue(true);
+    const spy = vi.spyOn(service, 'isElectron', 'get').mockReturnValue(true);
 
     // then
     expect(service.isElectron).toBe(true);
@@ -30,10 +32,13 @@ describe('DbService', () => {
   });
 
   describe('bridge methods', () => {
-    let mockBridge: jasmine.SpyObj<any>;
+    let mockBridge: MockedObject<any>;
 
     beforeEach(() => {
-      mockBridge = jasmine.createSpyObj('bridge', ['send', 'on']);
+      mockBridge = {
+        send: vi.fn().mockName('bridge.send'),
+        on: vi.fn().mockName('bridge.on'),
+      };
       service.bridge = mockBridge;
     });
 
@@ -230,21 +235,25 @@ describe('DbService', () => {
 
   describe('database backup', () => {
     it('should return the path picked in the save dialog', async () => {
-      service.bridge = jasmine.createSpyObj('bridge', { exportDatabase: Promise.resolve('/tmp/backup.db') });
+      service.bridge = {
+        exportDatabase: vi.fn().mockName('bridge.exportDatabase').mockReturnValue(Promise.resolve('/tmp/backup.db')),
+      } as unknown as DesktopBridge;
 
-      await expectAsync(service.exportDatabase()).toBeResolvedTo('/tmp/backup.db');
+      await expect(service.exportDatabase()).resolves.toEqual('/tmp/backup.db');
     });
 
     it('should return the result of the import', async () => {
-      service.bridge = jasmine.createSpyObj('bridge', { importDatabase: Promise.resolve('invalid') });
+      service.bridge = {
+        importDatabase: vi.fn().mockName('bridge.importDatabase').mockReturnValue(Promise.resolve('invalid')),
+      } as unknown as DesktopBridge;
 
-      await expectAsync(service.importDatabase()).toBeResolvedTo('invalid');
+      await expect(service.importDatabase()).resolves.toEqual('invalid');
     });
 
     it('should do nothing outside of the desktop app', async () => {
-      expect(service.isElectron).toBeFalse();
-      await expectAsync(service.exportDatabase()).toBeResolvedTo('');
-      await expectAsync(service.importDatabase()).toBeResolvedTo('');
+      expect(service.isElectron).toBe(false);
+      await expect(service.exportDatabase()).resolves.toEqual('');
+      await expect(service.importDatabase()).resolves.toEqual('');
     });
   });
 

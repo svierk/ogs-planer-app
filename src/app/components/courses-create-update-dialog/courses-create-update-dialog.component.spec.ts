@@ -3,7 +3,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Days } from 'src/app/models/days';
 import { DbService } from 'src/app/services/db.service';
@@ -17,7 +16,6 @@ describe('CoursesCreateUpdateDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatDialogModule,
         MatInputModule,
         MatSelectModule,
@@ -25,8 +23,13 @@ describe('CoursesCreateUpdateDialogComponent', () => {
         CoursesCreateUpdateDialogComponent,
       ],
       providers: [
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        { provide: MatDialogRef, useFactory: () => jasmine.createSpyObj('MatDialogRef', ['close', 'afterClosed']) },
+        {
+          provide: MatDialogRef,
+          useFactory: () => ({
+            close: vi.fn().mockName('MatDialogRef.close'),
+            afterClosed: vi.fn().mockName('MatDialogRef.afterClosed'),
+          }),
+        },
         {
           provide: MAT_DIALOG_DATA,
           useValue: null,
@@ -45,9 +48,9 @@ describe('CoursesCreateUpdateDialogComponent', () => {
 
   it('should create course', () => {
     // given
-    spyOn(component.dbService, 'createCourse');
-    spyOn(component.dbService, 'getCourses');
-    spyOn(component, 'submit').and.callThrough();
+    vi.spyOn(component.dbService, 'createCourse').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getCourses').mockReturnValue(undefined);
+    vi.spyOn(component, 'submit');
     component.name?.setValue('course');
     component.teacher?.setValue('teacher');
     component.start?.setValue('start');
@@ -65,9 +68,9 @@ describe('CoursesCreateUpdateDialogComponent', () => {
 
   it('should update course', () => {
     // given
-    spyOn(component.dbService, 'updateCourse');
-    spyOn(component.dbService, 'getCourses');
-    spyOn(component, 'submit').and.callThrough();
+    vi.spyOn(component.dbService, 'updateCourse').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getCourses').mockReturnValue(undefined);
+    vi.spyOn(component, 'submit');
     component.name?.setValue('course');
     component.teacher?.setValue('teacher');
     component.start?.setValue('start');
