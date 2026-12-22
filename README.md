@@ -32,6 +32,8 @@ Die ZIP-Variante für Windows ist für Rechner gedacht, auf denen keine Software
 
 > **Hinweis zu Windows SmartScreen:** Die Anwendungspakete sind nicht signiert. Windows zeigt beim ersten Start deshalb die Warnung „Der Computer wurde durch Windows geschützt“. Über _Weitere Informationen_ → _Trotzdem ausführen_ lässt sich die App starten.
 
+> **Hinweis zu macOS:** Die App ist nicht mit einem Apple-Zertifikat signiert, deshalb verhindert macOS den ersten Start. Danach lässt sie sich unter _Systemeinstellungen_ → _Datenschutz & Sicherheit_ über _Dennoch öffnen_ freigeben.
+
 ### Datenbank und Sicherung
 
 Die SQLite-Datenbank liegt **nicht** im Installationsverzeichnis, sondern im Benutzerprofil:
