@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { jsPDF } from 'jspdf';
 import { Child } from '../models/child';
 import { ChildCourse } from '../models/child-course';
 import { Class } from '../models/class';
@@ -175,5 +176,31 @@ describe('PdfService', () => {
     // then
     expect(service.exportActivities).toHaveBeenCalledTimes(1);
     expect(service.download).toHaveBeenCalledTimes(0);
+  });
+
+  it('should embed a font that covers names beyond western european characters', () => {
+    // given
+    const downloadSpy = spyOn(service, 'download');
+
+    // when
+    service.export([{ Name: 'Ayşe Yılmaz' }, { Name: 'Łukasz Wiśniewski' }], 'file name', 'heading');
+
+    // then
+    const doc = downloadSpy.calls.mostRecent().args[0];
+
+    expect(doc.getFontList()['Roboto']).toEqual(['normal', 'bold']);
+    expect(doc.getFont().fontName).toBe('Roboto');
+  });
+
+  it('should sanitize the file name', () => {
+    // given
+    const doc = new jsPDF();
+    const saveSpy = spyOn(doc, 'save');
+
+    // when
+    service.download(doc, 'Gruppe: 1/2 a');
+
+    // then
+    expect(saveSpy).toHaveBeenCalledOnceWith('Gruppe_ 1_2 a.pdf');
   });
 });

@@ -1,7 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { Injectable, inject } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+// @ts-expect-error TypeScript has no types for imports with a loader attribute
+import robotoBold from '../fonts/roboto-bold.ttf' with { loader: 'base64' };
+// @ts-expect-error TypeScript has no types for imports with a loader attribute
+import robotoRegular from '../fonts/roboto-regular.ttf' with { loader: 'base64' };
 import { ActivityTypes } from '../models/activity-types';
 import { Child } from '../models/child';
 import { ChildCourse } from '../models/child-course';
@@ -12,9 +15,14 @@ import { EarlyCare } from '../models/early-care';
 import { Homework } from '../models/homework';
 import { Lunch } from '../models/lunch';
 import { Pickup } from '../models/pickup';
+import { sanitizeFileName } from '../utils/file-name';
 import { ToastService } from './toast.service';
 
 const PDF_EXTENSION = '.pdf';
+
+// The standard PDF fonts only cover Western European characters and garble
+// names such as "Ayşe" or "Łukasz", so every document embeds this font.
+const FONT = 'Roboto';
 
 // Brand color reused from ExcelService header row (#7ac9ff)
 const BRAND_HEADER_RGB: [number, number, number] = [122, 201, 255];
@@ -39,17 +47,19 @@ export class PdfService {
 
     const columns = Object.keys(element[0] as object);
     const orientation = columns.length > LANDSCAPE_COLUMN_THRESHOLD ? 'landscape' : 'portrait';
-    const doc = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
+    const doc = this.createDocument(orientation);
 
     this.drawHeading(doc, heading);
 
-    const body = element.map((row) => columns.map((col) => this.stringify(row[col])));
+    const body = element.map((row) =>
+      columns.map((col) => this.stringify(row[col] as string | number | null | undefined))
+    );
 
     autoTable(doc, {
       head: [columns],
       body,
       startY: 80,
-      styles: { fontSize: 9, cellPadding: 4, textColor: BRAND_TEXT_RGB, overflow: 'linebreak' },
+      styles: { font: FONT, fontSize: 9, cellPadding: 4, textColor: BRAND_TEXT_RGB, overflow: 'linebreak' },
       headStyles: { fillColor: BRAND_HEADER_RGB, textColor: BRAND_TEXT_RGB, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [245, 245, 245] },
       margin: { top: 80, right: 32, bottom: 48, left: 32 },
@@ -102,14 +112,14 @@ export class PdfService {
       this.buildNoteRow(pu),
     ];
 
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+    const doc = this.createDocument('portrait');
     this.drawHeading(doc, `${child.firstName} ${child.lastName}`);
 
     autoTable(doc, {
       head: [header],
       body,
       startY: 80,
-      styles: { fontSize: 9, cellPadding: 4, textColor: BRAND_TEXT_RGB, overflow: 'linebreak' },
+      styles: { font: FONT, fontSize: 9, cellPadding: 4, textColor: BRAND_TEXT_RGB, overflow: 'linebreak' },
       headStyles: { fillColor: BRAND_HEADER_RGB, textColor: BRAND_TEXT_RGB, fontStyle: 'bold' },
       columnStyles: { 0: { fontStyle: 'bold' } },
       alternateRowStyles: { fillColor: [245, 245, 245] },
@@ -121,15 +131,28 @@ export class PdfService {
   }
 
   download(doc: jsPDF, fileName: string) {
-    doc.save(`${fileName}${PDF_EXTENSION}`);
+    doc.save(`${sanitizeFileName(fileName)}${PDF_EXTENSION}`);
+  }
+
+  private createDocument(orientation: 'portrait' | 'landscape'): jsPDF {
+    const doc = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
+    this.addFont(doc, 'roboto-regular.ttf', robotoRegular as string, 'normal');
+    this.addFont(doc, 'roboto-bold.ttf', robotoBold as string, 'bold');
+    doc.setFont(FONT, 'normal');
+    return doc;
+  }
+
+  private addFont(doc: jsPDF, file: string, base64: string, style: 'normal' | 'bold') {
+    doc.addFileToVFS(file, base64);
+    doc.addFont(file, FONT, style);
   }
 
   private drawHeading(doc: jsPDF, heading: string) {
     const pageWidth = doc.internal.pageSize.getWidth();
     doc.setFontSize(18);
-    doc.setFont('helvetica', 'bold');
+    doc.setFont(FONT, 'bold');
     doc.text(heading, pageWidth / 2, 48, { align: 'center' });
-    doc.setFont('helvetica', 'normal');
+    doc.setFont(FONT, 'normal');
   }
 
   private drawFooter(doc: jsPDF) {
@@ -146,9 +169,8 @@ export class PdfService {
     doc.setTextColor(0);
   }
 
-  private stringify(value: unknown): string {
-    if (value === null || value === undefined) return '';
-    return String(value);
+  private stringify(value: string | number | null | undefined): string {
+    return value === null || value === undefined ? '' : String(value);
   }
 
   private buildParticipationRow(
