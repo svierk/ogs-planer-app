@@ -46,6 +46,18 @@ module.exports = {
     // Forge builds each platform on its own runner, so the host platform is
     // also the target platform here.
     asar: process.platform === 'win32' ? { unpack: '**/*.node' } : false,
+
+    // There is no Apple certificate for this app, so it gets an ad-hoc signature
+    // ("-"). Without one, only Electron's original signature is left, which no
+    // longer matches the packaged files - and macOS calls such a download
+    // damaged and offers no way to open it. Hardened runtime has to stay off: it
+    // rejects libraries that are not signed by a certified team.
+    osxSign: {
+      identity: '-',
+      identityValidation: false,
+      continueOnError: false,
+      optionsForFile: () => ({ hardenedRuntime: false }),
+    },
   },
   rebuildConfig: {},
   hooks: {
