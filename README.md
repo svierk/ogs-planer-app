@@ -44,7 +44,11 @@ Die SQLite-Datenbank liegt **nicht** im Installationsverzeichnis, sondern im Ben
 
 Das ist wichtig, weil der Windows-Installer jede Version in einen eigenen `app-<version>` Ordner legt und diesen beim nächsten Update ersetzt. Läge die Datenbank dort, wären bei jedem Update alle erfassten Daten verloren. Die im Anwendungspaket enthaltene `mysqlite.db` dient nur noch als Vorlage und wird beim ersten Start einmalig in das Benutzerprofil kopiert.
 
-Über das Dashboard lässt sich die Datenbank jederzeit exportieren (_Datenbank exportieren_) und aus einem solchen Export wiederherstellen (_Datenbank importieren_). Der Import überschreibt den kompletten Datenbestand und startet die Anwendung anschließend neu.
+Über das Dashboard lässt sich die Datenbank jederzeit exportieren (_Datenbank exportieren_) und aus einem solchen Export wiederherstellen (_Datenbank importieren_). Der Import ersetzt den kompletten Datenbestand und startet die Anwendung anschließend neu. Beschädigte Dateien und Datenbanken anderer Programme werden abgelehnt, ohne die vorhandenen Daten zu verändern.
+
+Zusätzlich legt die Anwendung vor jedem Import automatisch eine Sicherung der bisherigen Daten an, ebenso vor einem Update, das die Struktur der Datenbank ändert. Die Sicherungen liegen im Unterordner `backups` neben der Datenbank und lassen sich über _Datenbank importieren_ wieder einlesen. Es werden nur die letzten fünf aufbewahrt.
+
+> **Hinweis zum Datenschutz:** Sicherungen enthalten auch Daten von Schülern, die seitdem gelöscht wurden. Müssen Daten endgültig entfernt werden, sind auch die Dateien im Ordner `backups` und eigene Exporte zu löschen.
 
 > **Beim Update von einer Version vor 2.0.0:** Ältere Versionen haben die Daten noch im Anwendungsverzeichnis gespeichert. Vor dem Update also unbedingt _Datenbank exportieren_ ausführen und die Sicherung nach dem Update über _Datenbank importieren_ einlesen.
 
@@ -89,3 +93,5 @@ Der `overrides` Eintrag in der `package.json` hebt `@electron/rebuild` auf Versi
 ### Unit Tests ausführen
 
 Durch `npm run test` oder `ng test` können die UI Unit Tests über [Karma](https://karma-runner.github.io) im Watch-Modus ausgeführt werden. Mittels `npm run test:coverage` werden alle Unit Tests inklusive Code Coverage Reporting ausgeführt. Der Report wird im Verzeichnis `coverage/` gespeichert.
+
+Die Datenbankschicht (Migration, Sicherung und Import) wird mit `npm run test:db` direkt in Node.js getestet.
