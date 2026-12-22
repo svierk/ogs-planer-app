@@ -1,7 +1,7 @@
 // Backups of the live database and the checks an imported file has to pass
 // before it may replace it. Free of Electron, see schema.js.
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const Database = require('better-sqlite3');
 const { upgradeSchema } = require('./schema');
 

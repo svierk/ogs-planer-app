@@ -1,4 +1,4 @@
-const path = require('path');
+const path = require('node:path');
 
 const dbmgr = require(path.join(__dirname, 'dbmgr'));
 const db = dbmgr.db;
