@@ -1,88 +1,36 @@
-import { DebugElement } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { By } from '@angular/platform-browser';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { Course } from 'src/app/models/course';
-import { Days } from 'src/app/models/days';
-import { CoursesCreateUpdateActionComponent } from '../courses-create-update-action/courses-create-update-action.component';
-import { CoursesDeleteActionComponent } from '../courses-delete-action/courses-delete-action.component';
+import { TestBed } from '@angular/core/testing';
+import { DbService } from 'src/app/services/db.service';
 import { CoursesTableComponent } from './courses-table.component';
 
-const courses: Course[] = [
-  {
-    id: 123,
-    name: 'course',
-    teacher: 'teacher',
-    day: Days.Monday,
-    start: 'start',
-    end: 'end',
-  },
-];
-
 describe('CoursesTableComponent', () => {
-  let component: CoursesTableComponent;
-  let debugElement: DebugElement;
-  let fixture: ComponentFixture<CoursesTableComponent>;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatIconModule,
-        MatInputModule,
-        MatSortModule,
-        MatTableModule,
-        CoursesCreateUpdateActionComponent,
-        CoursesDeleteActionComponent,
-        CoursesTableComponent,
-      ],
-    });
-    fixture = TestBed.createComponent(CoursesTableComponent);
-    component = fixture.componentInstance;
-    debugElement = fixture.debugElement;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should allow search', () => {
+  it('should show the courses with their actions', () => {
     // given
-    component.courses = courses;
-    component.dataSource = new MatTableDataSource(courses);
+    const item = { id: 1, name: 'Chor', teacher: 'B', day: 'Montag', start: '14:00', end: '15:00', note: 'Aula' };
+    TestBed.inject(DbService).courses.next([item]);
 
     // when
-    const input = debugElement.query(By.css('input'));
-    const inputElement = input.nativeElement;
-    inputElement.dispatchEvent(new Event('keyup'));
+    const fixture = TestBed.createComponent(CoursesTableComponent);
     fixture.detectChanges();
 
     // then
-    expect(component.dataSource.filter).toEqual('');
-  });
+    const element = fixture.nativeElement as HTMLElement;
+    const { id, ...values } = item;
 
-  it('should allow sorting', () => {
-    // given
-    component.courses = courses;
-    component.dataSource = new MatTableDataSource(courses);
+    expect(id).toBe(1);
+    expect([...element.querySelectorAll('th')].map((e) => e.textContent?.trim())).toEqual([
+      'Name',
+      'Kursleitung',
+      'Tag',
+      'Beginn',
+      'Ende',
+      'Notiz',
+      'Aktionen',
+    ]);
 
-    // when
-    component.sortData({ active: 'name', direction: 'asc' });
-    fixture.detectChanges();
+    expect([...element.querySelectorAll('td')].slice(0, -1).map((e) => e.textContent?.trim())).toEqual(
+      Object.values(values)
+    );
 
-    // then
-    expect(component.sort.active).toEqual('name');
-    expect(component.sort.direction).toEqual('asc');
+    expect(element.querySelectorAll('td button').length).toBe(2);
   });
 });

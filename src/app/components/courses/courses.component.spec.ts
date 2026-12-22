@@ -6,7 +6,6 @@ import { MatTableModule } from '@angular/material/table';
 import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CoursesCreateUpdateActionComponent } from '../courses-create-update-action/courses-create-update-action.component';
-import { CoursesDeleteActionComponent } from '../courses-delete-action/courses-delete-action.component';
 import { CoursesTableComponent } from '../courses-table/courses-table.component';
 import { CoursesComponent } from './courses.component';
 
@@ -25,7 +24,6 @@ describe('CoursesComponent', () => {
         MatTableModule,
         CoursesComponent,
         CoursesCreateUpdateActionComponent,
-        CoursesDeleteActionComponent,
         CoursesTableComponent,
       ],
     });
