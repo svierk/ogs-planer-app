@@ -91,6 +91,7 @@ export class DashboardListDialogComponent implements OnInit {
   type: ActivityTypes | InformationTypes;
   listForm!: FormGroup;
   months = MONTHS;
+  years: number[] = [];
   days = DAYS;
   ActivityTypes = ActivityTypes;
   InformationTypes = InformationTypes;
@@ -127,6 +128,10 @@ export class DashboardListDialogComponent implements OnInit {
     this.dbService.pickup.subscribe((value) => {
       this.pickup = value;
     });
+  }
+
+  private get selectedYear(): number {
+    return this.listForm.get('yearSelect')?.value as number;
   }
 
   ngOnInit() {
@@ -193,8 +198,13 @@ export class DashboardListDialogComponent implements OnInit {
   }
 
   private init() {
+    const today = new Date();
+    const year = today.getFullYear();
+    this.years = [year - 1, year, year + 1];
+
     this.listForm = this.fb.group({
-      monthSelect: this.fb.control(0, []),
+      monthSelect: this.fb.control(today.getMonth(), []),
+      yearSelect: this.fb.control(year, []),
       daySelect: this.fb.control(1, []),
       classSelect: this.fb.control(
         this.type === ActivityTypes.Lunch || this.type === ActivityTypes.Homework ? this.classes[0]?.id : '',
@@ -469,7 +479,7 @@ export class DashboardListDialogComponent implements OnInit {
   }
 
   private getSpecificDaysOfMonth(month: number, day: number) {
-    const date = new Date(new Date().getFullYear(), month, 1);
+    const date = new Date(this.selectedYear, month, 1);
     const days = [];
     while (date.getMonth() === month) {
       if (date.getDay() === day) days.push(this.formatDate(new Date(date)));
@@ -492,7 +502,7 @@ export class DashboardListDialogComponent implements OnInit {
   }
 
   private getFileName(a: any, m: any, d: any, c: any): string {
-    return `${a}_${new Date().getFullYear()}_${m?.label}_${d?.label}${c ? '_' + c?.name : ''}`;
+    return `${a}_${this.selectedYear}_${m?.label}_${d?.label}${c ? '_' + c?.name : ''}`;
   }
 
   private getFileHeading(a: any, d: any, c: any, time?: string): string {

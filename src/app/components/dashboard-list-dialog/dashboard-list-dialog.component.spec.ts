@@ -245,4 +245,51 @@ describe('DashboardListDialogComponent', () => {
     // then
     expect(component.submit).toHaveBeenCalledTimes(1);
   });
+
+  describe('date selection', () => {
+    const exportWith = (selection: { monthSelect?: number; yearSelect?: number }) => {
+      component.children = children;
+      component.classes = classes;
+      component.earlyCare = earlyCare;
+      component.type = ActivityTypes.EarlyCare;
+      fixture.detectChanges();
+      component.listForm.patchValue(selection);
+      component.submit();
+      const [rows, fileName] = (TestBed.inject(ExcelService).export as jasmine.Spy).calls.mostRecent().args as [
+        object[],
+        string,
+      ];
+      return { fileName, dates: Object.keys(rows[0]).filter((key) => /^\d/.test(key)) };
+    };
+
+    it('should preselect the current month and year', () => {
+      // when
+      fixture.detectChanges();
+
+      // then
+      const today = new Date();
+
+      expect(component.listForm.value.monthSelect).toBe(today.getMonth());
+      expect(component.listForm.value.yearSelect).toBe(today.getFullYear());
+    });
+
+    it('should offer the previous, current and next year', () => {
+      // when
+      fixture.detectChanges();
+
+      // then
+      const year = new Date().getFullYear();
+
+      expect(component.years).toEqual([year - 1, year, year + 1]);
+    });
+
+    it('should create the list for the selected year', () => {
+      // when - January 2027 has its Mondays on 4, 11, 18 and 25
+      const { fileName, dates } = exportWith({ monthSelect: 0, yearSelect: 2027 });
+
+      // then
+      expect(dates).toEqual(['04.01.2027', '11.01.2027', '18.01.2027', '25.01.2027']);
+      expect(fileName).toBe('Frühbetreuung_2027_Januar_Montag');
+    });
+  });
 });
