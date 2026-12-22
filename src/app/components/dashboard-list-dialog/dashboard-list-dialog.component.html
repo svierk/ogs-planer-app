@@ -14,7 +14,19 @@
               </mat-select>
             </mat-form-field>
           </div>
+          <div class="col-sm">
+            <mat-form-field appearance="fill">
+              <mat-label>Jahr</mat-label>
+              <mat-select formControlName="yearSelect">
+                @for (year of years; track year) {
+                  <mat-option [value]="year">{{ year }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
         }
+      </div>
+      <div class="row">
         @if (type !== ActivityTypes.Courses && !isInformationType(type)) {
           <div class="col-sm">
             <mat-form-field appearance="fill">
@@ -39,8 +51,6 @@
             </mat-form-field>
           </div>
         }
-      </div>
-      <div class="row">
         @if (type !== ActivityTypes.Courses) {
           <div class="col-sm">
             <mat-form-field appearance="fill">
