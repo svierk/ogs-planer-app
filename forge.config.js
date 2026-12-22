@@ -11,12 +11,23 @@ const path = require('path');
 // Forge appends the platform-specific extension (.ico / .icns) to this path.
 const ICON = path.join(__dirname, 'build', 'icons', 'icon');
 
+// Matches everything the packaged app does not need: only these files, the build
+// output and the production dependencies go into it. The libraries of the user
+// interface are bundled into dist, which is why they are devDependencies.
+const NOT_NEEDED =
+  /^\/(?!(main\.js|preload\.js|package\.json|LICENSE)$|dist$|(dist\/ogs-planer-app|node_modules)(\/|$))/;
+
 // better-sqlite3 ships a prebuilt Node-API binary for every platform and picks
 // prebuilds/<platform>-<arch>.node (or linuxmusl-<arch>.node) at runtime. Only
 // the target's binaries belong in the package: the others are dead weight, and
 // rpmbuild's strip step aborts on the arm64 ELF files of an x64 build.
-function pruneForeignSqlitePrebuilds(buildPath, platform, arch) {
-  const prebuilds = path.join(buildPath, 'node_modules', 'better-sqlite3', 'prebuilds');
+//
+// The SQLite sources are only there to compile the binding and go as well.
+function pruneSqlite(buildPath, platform, arch) {
+  const sqlite = path.join(buildPath, 'node_modules', 'better-sqlite3');
+  for (const sources of ['deps', 'src']) fs.rmSync(path.join(sqlite, sources), { recursive: true, force: true });
+
+  const prebuilds = path.join(sqlite, 'prebuilds');
   if (!fs.existsSync(prebuilds)) return;
   for (const file of fs.readdirSync(prebuilds)) {
     const [target, binaryArch] = path.basename(file, '.node').split('-');
@@ -29,6 +40,7 @@ function pruneForeignSqlitePrebuilds(buildPath, platform, arch) {
 
 module.exports = {
   packagerConfig: {
+    ignore: [NOT_NEEDED],
     icon: ICON,
     appCopyright: `Copyright (C) ${new Date().getFullYear()} Sebastiano Schwarz`,
     // The user-facing name comes from `productName` in package.json ("OGS
@@ -62,7 +74,7 @@ module.exports = {
   rebuildConfig: {},
   hooks: {
     packageAfterPrune: async (_config, buildPath, _electronVersion, platform, arch) =>
-      pruneForeignSqlitePrebuilds(buildPath, platform, arch),
+      pruneSqlite(buildPath, platform, arch),
   },
   makers: [
     {
