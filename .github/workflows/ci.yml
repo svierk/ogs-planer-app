@@ -120,3 +120,15 @@ jobs:
 
       - name: Electron Build
         run: npm run make
+
+      # The packages of a release are attached by hand and no single machine can
+      # build them all, so keep what was built here. Pull requests only need to
+      # know that packaging works.
+      - name: Keep Packages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: packages-${{ matrix.os }}
+          path: out/make/
+          if-no-files-found: error
+          retention-days: 30
