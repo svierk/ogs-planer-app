@@ -84,166 +84,102 @@ describe('DashboardListDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should export early care list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.classSchedules = classSchedules;
-    component.earlyCare = earlyCare;
-    component.type = ActivityTypes.EarlyCare;
-    spyOn(component, 'submit').and.callThrough();
+  describe('lists', () => {
+    const DATES = { '04.01.2027': '', '11.01.2027': '', '18.01.2027': '', '25.01.2027': '' };
+    const NAME = { Klasse: '1a', Name: 'child', Vorname: 'test' };
+    const CONTACT = { Telefon: undefined, Mobil: undefined };
 
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
+    const create = (type: ActivityTypes | InformationTypes, selection: object = {}) => {
+      Object.assign(component, {
+        type,
+        // The second child belongs to no class and does not take part in anything.
+        children: [...children, { id: 456, firstName: 'other', lastName: 'child' }],
+        classes: [...classes, { id: 456, name: '1b' }],
+        classSchedules,
+        courses,
+        earlyCare,
+        lunch,
+        homework,
+        childCourses,
+        pickup,
+      });
+      fixture.detectChanges();
+      component.listForm.patchValue({ monthSelect: 0, yearSelect: 2027, ...selection });
+      fixture.debugElement.nativeElement.querySelector('button[type="submit"]').click();
+      const [rows, fileName, heading] = (TestBed.inject(ExcelService).export as jasmine.Spy).calls.mostRecent().args;
+      return { rows, fileName, heading };
+    };
 
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
+    it('should contain the early care', () => {
+      expect(create(ActivityTypes.EarlyCare)).toEqual({
+        rows: [{ ...NAME, Beginn: '1. Stunde', Hinweis: 'note', ...DATES }],
+        fileName: 'Frühbetreuung_2027_Januar_Montag',
+        heading: 'Frühbetreuung Montag  ',
+      });
+    });
 
-  it('should export lunch list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.classSchedules = classSchedules;
-    component.lunch = lunch;
-    component.type = ActivityTypes.Lunch;
-    spyOn(component, 'submit').and.callThrough();
+    it('should contain the lunch with the time of the class', () => {
+      expect(create(ActivityTypes.Lunch)).toEqual({
+        rows: [{ ...NAME, Hinweis: 'note', ...DATES }],
+        fileName: 'Mittagessen_2027_Januar_Montag_1a',
+        heading: 'Mittagessen Montag 1a 12:00',
+      });
+    });
 
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
+    it('should contain the homework with the time of the class', () => {
+      expect(create(ActivityTypes.Homework)).toEqual({
+        rows: [{ ...NAME, Bemerkung: 'note', ...DATES }],
+        fileName: 'Hausaufgaben_2027_Januar_Montag_1a',
+        heading: 'Hausaufgaben Montag 1a 13:00',
+      });
+    });
 
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
+    it('should contain the course on its own day', () => {
+      expect(create(ActivityTypes.Courses, { daySelect: 3 })).toEqual({
+        rows: [{ ...NAME, ...DATES }],
+        fileName: 'Kursliste_2027_Januar_Montag_course',
+        heading: 'Kursliste course | Montag start - end | teacher',
+      });
+    });
 
-  it('should export homework list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.classSchedules = classSchedules;
-    component.homework = homework;
-    component.type = ActivityTypes.Homework;
-    spyOn(component, 'submit').and.callThrough();
+    it('should contain the pickup', () => {
+      expect(create(ActivityTypes.Pickup, { classSelect: 123 })).toEqual({
+        rows: [{ ...NAME, Uhrzeit: '12:00', Abholung: 'Wird abgeholt', Hinweis: 'note', ...DATES }],
+        fileName: 'Abholung_2027_Januar_Montag_1a',
+        heading: 'Abholung Montag 1a ',
+      });
+    });
 
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
+    it('should contain the emergency contacts of all classes', () => {
+      expect(create(InformationTypes.EmergencyContacts)).toEqual({
+        rows: [
+          { ...NAME, ...CONTACT, Notfallkontakt: undefined },
+          { Klasse: '', Name: 'child', Vorname: 'other', ...CONTACT, Notfallkontakt: undefined },
+        ],
+        fileName: 'Notfallkontakte',
+        heading: 'Notfallkontakte ',
+      });
+    });
 
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
+    it('should contain the pickup authorizations of one class', () => {
+      expect(create(InformationTypes.PickupAuthorizations, { classSelect: 123 })).toEqual({
+        rows: [{ ...NAME, ...CONTACT, Abholberechtigung: undefined }],
+        fileName: 'Abholberechtigungen_1a',
+        heading: 'Abholberechtigungen 1a',
+      });
+    });
 
-  it('should export child course list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.courses = courses;
-    component.childCourses = childCourses;
-    component.type = ActivityTypes.Courses;
-    spyOn(component, 'submit').and.callThrough();
+    it('should contain the allergies of one class', () => {
+      expect(create(InformationTypes.Allergies, { classSelect: 123 })).toEqual({
+        rows: [{ ...NAME, ...CONTACT, Allergien: undefined }],
+        fileName: 'Allergien_1a',
+        heading: 'Allergien 1a',
+      });
+    });
 
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
-
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
-
-  it('should export pickup list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.classSchedules = classSchedules;
-    component.pickup = pickup;
-    component.type = ActivityTypes.Pickup;
-    spyOn(component, 'submit').and.callThrough();
-
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
-
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
-
-  it('should export emergency contacts list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.type = InformationTypes.EmergencyContacts;
-    spyOn(component, 'submit').and.callThrough();
-
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
-
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
-
-  it('should export pickup authorizations list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.type = InformationTypes.PickupAuthorizations;
-    spyOn(component, 'submit').and.callThrough();
-
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
-
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
-
-  it('should export allergies list', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    component.type = InformationTypes.Allergies;
-    spyOn(component, 'submit').and.callThrough();
-
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
-
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
-  });
-
-  it('should do nothing without specified type', () => {
-    // given
-    component.children = children;
-    component.classes = classes;
-    spyOn(component, 'submit').and.callThrough();
-
-    // when
-    fixture.detectChanges();
-    const button = fixture.debugElement.nativeElement.querySelector('button[type="submit"]');
-    button.click();
-    fixture.detectChanges();
-
-    // then
-    expect(component.submit).toHaveBeenCalledTimes(1);
+    it('should be empty for a day without participants', () => {
+      expect(create(ActivityTypes.Lunch, { daySelect: 2 }).rows).toEqual([]);
+    });
   });
 
   describe('date selection', () => {

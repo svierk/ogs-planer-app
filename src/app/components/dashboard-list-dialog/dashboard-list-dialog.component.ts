@@ -16,7 +16,6 @@ import { ChildCourse } from 'src/app/models/child-course';
 import { Class } from 'src/app/models/class';
 import { ClassSchedule } from 'src/app/models/class-schedule';
 import { Course } from 'src/app/models/course';
-import { Days } from 'src/app/models/days';
 import { EarlyCare } from 'src/app/models/early-care';
 import { Homework } from 'src/app/models/homework';
 import { InformationTypes } from 'src/app/models/information-types';
@@ -53,6 +52,13 @@ const DAYS = [
   { label: 'Donnerstag', value: 4, translation: 'Thursday' },
   { label: 'Freitag', value: 5, translation: 'Friday' },
 ];
+
+interface ListSelection {
+  monthSelect: number;
+  daySelect: number;
+  classSelect?: number | '';
+  courseSelect: number | '';
+}
 
 @Component({
   selector: 'ogs-dashboard-list-dialog',
@@ -148,54 +154,32 @@ export class DashboardListDialogComponent implements OnInit {
   }
 
   submit() {
-    if (this.listForm.valid) {
-      const current = { ...this.listForm.getRawValue() };
+    if (!this.listForm.valid || !this.type) return;
 
-      switch (this.type) {
-        case ActivityTypes.EarlyCare:
-          this.exportEarlyCareList(
-            current.monthSelect as number,
-            current.daySelect as number,
-            current.classSelect as number
-          );
-          break;
-        case ActivityTypes.Lunch:
-          this.exportLunchList(
-            current.monthSelect as number,
-            current.daySelect as number,
-            current.classSelect as number
-          );
-          break;
-        case ActivityTypes.Homework:
-          this.exportHomeworkList(
-            current.monthSelect as number,
-            current.daySelect as number,
-            current.classSelect as number
-          );
-          break;
-        case ActivityTypes.Courses:
-          this.exportCoursesList(current.monthSelect as number, current.courseSelect as number);
-          break;
-        case ActivityTypes.Pickup:
-          this.exportPickupList(
-            current.monthSelect as number,
-            current.daySelect as number,
-            current.classSelect as number
-          );
-          break;
-        case InformationTypes.EmergencyContacts:
-          this.exportEmergencyContacts(current.classSelect as number);
-          break;
-        case InformationTypes.PickupAuthorizations:
-          this.exportPickupAuthorizations(current.classSelect as number);
-          break;
-        case InformationTypes.Allergies:
-          this.exportAllergies(current.classSelect as number);
-          break;
-        default:
-          break;
-      }
-    }
+    const { monthSelect, daySelect, classSelect, courseSelect } = this.listForm.getRawValue() as ListSelection;
+    const course = this.type === ActivityTypes.Courses ? this.courses.find(({ id }) => id === courseSelect) : undefined;
+    const selectedClass = this.classes.find(({ id }) => id === classSelect);
+    const day = DAYS.find(({ label, value }) => (course ? label === (course.day as string) : value === daySelect));
+    const dates = this.isInformationType(this.type) ? [] : this.getSpecificDaysOfMonth(monthSelect, day?.value);
+
+    const rows = this.children
+      .filter((child) => this.isSelected(child, selectedClass, course))
+      .map((child) => ({ child, details: this.getDetails(child, day?.label) }))
+      .filter(({ details }) => details !== undefined)
+      .map(({ child, details }) => ({
+        Klasse: this.classes.find(({ id }) => id === Number(child.classId))?.name ?? '',
+        Name: child.lastName,
+        Vorname: child.firstName,
+        ...details,
+        ...Object.fromEntries(dates.map((date) => [date, ''])),
+      }));
+
+    void this.excelService.export(
+      rows,
+      this.getFileName(monthSelect, day?.label, selectedClass, course),
+      this.getFileHeading(day?.label, selectedClass, course)
+    );
+    this.closeDialog();
   }
 
   private init() {
@@ -215,271 +199,53 @@ export class DashboardListDialogComponent implements OnInit {
     });
   }
 
-  private exportEarlyCareList(month: number, day: number, classId: number) {
-    const list: any[] = [];
-    const selectedMonth = MONTHS.find((m) => m.value === month);
-    const selectedDay = DAYS.find((d) => d.value === day);
-    const selectedClass: any = classId ? this.classes.find((c) => c.id === classId) : undefined;
+  private isSelected(child: Child, selectedClass?: Class, course?: Course): boolean {
+    if (this.type === ActivityTypes.Courses) {
+      return this.childCourses.some(({ childId, courseId }) => childId === child.id && courseId === course?.id);
+    }
 
-    if (classId) this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const earlyCareForDay = this.earlyCare.find(
-        (item) => item.childId === child.id && item.day === selectedDay?.label
-      );
+    // The times of these two depend on the class, so there is no list for all classes.
+    const needsClass = this.type === ActivityTypes.Lunch || this.type === ActivityTypes.Homework;
+    return selectedClass ? Number(child.classId) === selectedClass.id : !needsClass;
+  }
 
-      if (earlyCareForDay?.participation === 1) {
-        const keys = ['Klasse', 'Name', 'Vorname', 'Beginn', 'Hinweis', ...this.getSpecificDaysOfMonth(month, day)];
-        const item: any = keys.reduce((accumulator, value) => {
-          return { ...accumulator, [value]: '' };
-        }, {});
-        item.Klasse = className;
-        item.Name = child.lastName;
-        item.Vorname = child.firstName;
-        item.Beginn = earlyCareForDay.start;
-        item.Hinweis = earlyCareForDay.note ?? '';
-        list.push(item);
+  /** The columns that differ between the lists, or undefined if the child does not take part. */
+  private getDetails(child: Child, day?: string): Record<string, unknown> | undefined {
+    const find = <T extends { childId: number; day: string }>(items: T[]) =>
+      items.find((item) => item.childId === child.id && item.day === day);
+    const contact = { Telefon: child.phone, Mobil: child.mobile };
+
+    switch (this.type) {
+      case ActivityTypes.EarlyCare: {
+        const entry = find(this.earlyCare);
+        return entry?.participation === 1 ? { Beginn: entry.start, Hinweis: entry.note ?? '' } : undefined;
       }
-    });
-
-    void this.excelService.export(
-      list,
-      this.getFileName(ActivityTypes.EarlyCare, selectedMonth, selectedDay, selectedClass),
-      this.getFileHeading(ActivityTypes.EarlyCare, selectedDay, selectedClass)
-    );
-    this.closeDialog();
-  }
-
-  private exportLunchList(month: number, day: number, classId: number) {
-    const list: any[] = [];
-    const selectedMonth = MONTHS.find((m) => m.value === month);
-    const selectedDay = DAYS.find((d) => d.value === day);
-    const selectedClass: any = this.classes.find((c) => c.id === classId);
-    const classScheduleForDay = this.classSchedules.find((s) => s.classId === classId && s.day === selectedDay?.label);
-
-    this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const lunchForDay = this.lunch.find((item) => item.childId === child.id && item.day === selectedDay?.label);
-
-      if (lunchForDay?.participation === 1) {
-        const keys = ['Klasse', 'Name', 'Vorname', 'Hinweis', ...this.getSpecificDaysOfMonth(month, day)];
-        const item: any = keys.reduce((accumulator, value) => {
-          return { ...accumulator, [value]: '' };
-        }, {});
-        item.Klasse = className;
-        item.Name = child.lastName;
-        item.Vorname = child.firstName;
-        item.Hinweis = lunchForDay.note ?? '';
-        list.push(item);
+      case ActivityTypes.Lunch: {
+        const entry = find(this.lunch);
+        return entry?.participation === 1 ? { Hinweis: entry.note ?? '' } : undefined;
       }
-    });
-
-    void this.excelService.export(
-      list,
-      this.getFileName(ActivityTypes.Lunch, selectedMonth, selectedDay, selectedClass),
-      this.getFileHeading(ActivityTypes.Lunch, selectedDay, selectedClass, classScheduleForDay?.lunchTime)
-    );
-    this.closeDialog();
-  }
-
-  private exportHomeworkList(month: number, day: number, classId: number) {
-    const list: any[] = [];
-    const selectedMonth = MONTHS.find((m) => m.value === month);
-    const selectedDay = DAYS.find((d) => d.value === day);
-    const selectedClass: any = this.classes.find((c) => c.id === classId);
-    const classScheduleForDay = this.classSchedules.find((s) => s.classId === classId && s.day === selectedDay?.label);
-
-    this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const homeworkForDay = this.homework.find((item) => item.childId === child.id && item.day === selectedDay?.label);
-
-      if (homeworkForDay?.participation === 1) {
-        const keys = ['Klasse', 'Name', 'Vorname', 'Bemerkung', ...this.getSpecificDaysOfMonth(month, day)];
-        const item: any = keys.reduce((accumulator, value) => {
-          return { ...accumulator, [value]: '' };
-        }, {});
-        item.Klasse = className;
-        item.Name = child.lastName;
-        item.Vorname = child.firstName;
-        item.Bemerkung = homeworkForDay.note ?? '';
-        list.push(item);
+      case ActivityTypes.Homework: {
+        const entry = find(this.homework);
+        return entry?.participation === 1 ? { Bemerkung: entry.note ?? '' } : undefined;
       }
-    });
-
-    void this.excelService.export(
-      list,
-      this.getFileName(ActivityTypes.Homework, selectedMonth, selectedDay, selectedClass),
-      this.getFileHeading(ActivityTypes.Homework, selectedDay, selectedClass, classScheduleForDay?.homeworkTime)
-    );
-    this.closeDialog();
-  }
-
-  private exportCoursesList(month: number, courseId: number) {
-    const list: any[] = [];
-    const selectedMonth = MONTHS.find((m) => m.value === month);
-    const selectedCourse = this.courses.find((c) => c.id === courseId);
-    const selectedDay = DAYS.find((d) => (d.label as Days) === selectedCourse?.day);
-    const courseChoices = this.childCourses.filter((course) => course.courseId === courseId);
-    const childIds = new Set(courseChoices.map(({ childId }) => childId));
-
-    this.children = this.children.filter((child) => childIds.has(child.id as number));
-    this.children.forEach((child) => {
-      const classId = child.classId;
-      const className = classId ? this.classes.find((item) => item.id === +classId)?.name : '';
-      const keys = ['Klasse', 'Name', 'Vorname', ...this.getSpecificDaysOfMonth(month, selectedDay?.value as number)];
-      const item: any = keys.reduce((accumulator, value) => {
-        return { ...accumulator, [value]: '' };
-      }, {});
-      item.Klasse = className;
-      item.Name = child.lastName;
-      item.Vorname = child.firstName;
-      list.push(item);
-    });
-
-    void this.excelService.export(
-      list,
-      this.getFileName('Kursliste', selectedMonth, selectedDay, selectedCourse),
-      this.getFileHeading('Kursliste', selectedDay, selectedCourse)
-    );
-    this.closeDialog();
-  }
-
-  private exportPickupList(month: number, day: number, classId: number) {
-    const list: any[] = [];
-    const selectedMonth = MONTHS.find((m) => m.value === month);
-    const selectedDay = DAYS.find((d) => d.value === day);
-    const selectedClass: any = classId ? this.classes.find((c) => c.id === classId) : undefined;
-
-    if (classId) this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const pickupForDay = this.pickup.find((item) => item.childId === child.id && item.day === selectedDay?.label);
-
-      if (pickupForDay?.pickupTime) {
-        const keys = [
-          'Klasse',
-          'Name',
-          'Vorname',
-          'Uhrzeit',
-          'Abholung',
-          'Hinweis',
-          ...this.getSpecificDaysOfMonth(month, day),
-        ];
-        const item: any = keys.reduce((accumulator, value) => {
-          return { ...accumulator, [value]: '' };
-        }, {});
-        item.Klasse = className;
-        item.Name = child.lastName;
-        item.Vorname = child.firstName;
-        item.Uhrzeit = pickupForDay.pickupTime;
-        item.Abholung = pickupForDay.pickupType;
-        item.Hinweis = pickupForDay.note ?? '';
-        list.push(item);
+      case ActivityTypes.Pickup: {
+        const entry = find(this.pickup);
+        return entry?.pickupTime
+          ? { Uhrzeit: entry.pickupTime, Abholung: entry.pickupType, Hinweis: entry.note ?? '' }
+          : undefined;
       }
-    });
-
-    void this.excelService.export(
-      list,
-      this.getFileName(ActivityTypes.Pickup, selectedMonth, selectedDay, selectedClass),
-      this.getFileHeading(ActivityTypes.Pickup, selectedDay, selectedClass)
-    );
-    this.closeDialog();
+      case InformationTypes.EmergencyContacts:
+        return { ...contact, Notfallkontakt: child.emergencyContact };
+      case InformationTypes.PickupAuthorizations:
+        return { ...contact, Abholberechtigung: child.pickupAuthorization };
+      case InformationTypes.Allergies:
+        return { ...contact, Allergien: child.allergies };
+      default:
+        return {};
+    }
   }
 
-  private exportEmergencyContacts(classId: number) {
-    const list: any[] = [];
-    const selectedClass: any = classId ? this.classes.find((c) => c.id === classId) : undefined;
-
-    if (classId) this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const keys = ['Klasse', 'Name', 'Vorname', 'Telefon', 'Mobil', 'Notfallkontakt'];
-      const item: any = keys.reduce((accumulator, value) => {
-        return { ...accumulator, [value]: '' };
-      }, {});
-      item.Klasse = className;
-      item.Name = child.lastName;
-      item.Vorname = child.firstName;
-      item.Telefon = child.phone;
-      item.Mobil = child.mobile;
-      item.Notfallkontakt = child.emergencyContact;
-      list.push(item);
-    });
-
-    void this.excelService.export(
-      list,
-      `Notfallkontakte${selectedClass ? '_' + selectedClass?.name : ''}`,
-      `Notfallkontakte ${selectedClass ? selectedClass?.name : ''}`
-    );
-    this.closeDialog();
-  }
-
-  private exportPickupAuthorizations(classId: number) {
-    const list: any[] = [];
-    const selectedClass: any = classId ? this.classes.find((c) => c.id === classId) : undefined;
-
-    if (classId) this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const keys = ['Klasse', 'Name', 'Vorname', 'Telefon', 'Mobil', 'Abholberechtigung'];
-      const item: any = keys.reduce((accumulator, value) => {
-        return { ...accumulator, [value]: '' };
-      }, {});
-      item.Klasse = className;
-      item.Name = child.lastName;
-      item.Vorname = child.firstName;
-      item.Telefon = child.phone;
-      item.Mobil = child.mobile;
-      item.Abholberechtigung = child.pickupAuthorization;
-      list.push(item);
-    });
-
-    void this.excelService.export(
-      list,
-      `Abholberechtigungen${selectedClass ? '_' + selectedClass?.name : ''}`,
-      `Abholberechtigungen ${selectedClass ? selectedClass?.name : ''}`
-    );
-    this.closeDialog();
-  }
-
-  private exportAllergies(classId: number) {
-    const list: any[] = [];
-    const selectedClass: any = classId ? this.classes.find((c) => c.id === classId) : undefined;
-
-    if (classId) this.children = this.children.filter((child) => child.classId == classId.toString());
-    this.children.forEach((child) => {
-      const childClassId = child.classId;
-      const className = childClassId ? this.classes.find((item) => item.id === +childClassId)?.name : '';
-      const keys = ['Klasse', 'Name', 'Vorname', 'Telefon', 'Mobil', 'Allergien'];
-      const item: any = keys.reduce((accumulator, value) => {
-        return { ...accumulator, [value]: '' };
-      }, {});
-      item.Klasse = className;
-      item.Name = child.lastName;
-      item.Vorname = child.firstName;
-      item.Telefon = child.phone;
-      item.Mobil = child.mobile;
-      item.Allergien = child.allergies;
-      list.push(item);
-    });
-
-    void this.excelService.export(
-      list,
-      `Allergien${selectedClass ? '_' + selectedClass?.name : ''}`,
-      `Allergien ${selectedClass ? selectedClass?.name : ''}`
-    );
-    this.closeDialog();
-  }
-
-  private getSpecificDaysOfMonth(month: number, day: number) {
+  private getSpecificDaysOfMonth(month: number, day?: number) {
     const date = new Date(this.selectedYear, month, 1);
     const days = [];
     while (date.getMonth() === month) {
@@ -502,12 +268,28 @@ export class DashboardListDialogComponent implements OnInit {
     return `${date}.${month}.${year}`;
   }
 
-  private getFileName(a: any, m: any, d: any, c: any): string {
-    return `${a}_${this.selectedYear}_${m?.label}_${d?.label}${c ? '_' + c?.name : ''}`;
+  private getFileName(month: number, day?: string, selectedClass?: Class, course?: Course): string {
+    const parts = this.isInformationType(this.type)
+      ? [this.type]
+      : [
+          this.type === ActivityTypes.Courses ? 'Kursliste' : this.type,
+          this.selectedYear,
+          MONTHS.find(({ value }) => value === month)?.label,
+          day,
+        ];
+    const name = this.type === ActivityTypes.Courses ? course?.name : selectedClass?.name;
+    return [...parts, ...(name ? [name] : [])].join('_');
   }
 
-  private getFileHeading(a: any, d: any, c: any, time?: string): string {
-    if (a === 'Kursliste') return `${a} ${c?.name} | ${d?.label} ${c?.start} - ${c?.end} | ${c?.teacher}`;
-    return `${a} ${d?.label} ${c ? c?.name : ''} ${time ?? ''}`;
+  private getFileHeading(day?: string, selectedClass?: Class, course?: Course): string {
+    const className = selectedClass?.name ?? '';
+    if (this.isInformationType(this.type)) return `${this.type} ${className}`;
+    if (this.type === ActivityTypes.Courses) {
+      return `Kursliste ${course?.name} | ${day} ${course?.start} - ${course?.end} | ${course?.teacher}`;
+    }
+
+    const schedule = this.classSchedules.find((item) => item.classId === selectedClass?.id && item.day === day);
+    const time = { [ActivityTypes.Lunch]: schedule?.lunchTime, [ActivityTypes.Homework]: schedule?.homeworkTime };
+    return `${this.type} ${day} ${className} ${time[this.type as keyof typeof time] ?? ''}`;
   }
 }
