@@ -122,6 +122,22 @@ describe('ExcelService', () => {
     expect(service.download).toHaveBeenCalledTimes(1);
   });
 
+  it('should export excel with empty values', () => {
+    // given - optional columns are NULL in the database when nothing was entered
+    const download = spyOn(service, 'download');
+
+    // when
+    service.export([{ Name: 'test', Telefon: null, Mobil: undefined }], 'file name', 'heading');
+
+    // then
+    expect(download).toHaveBeenCalledTimes(1);
+    const sheet = download.calls.mostRecent().args[0].Sheets['Liste'];
+
+    expect(sheet['A3'].v).toBe('test');
+    expect(sheet['B2'].v).toBe('Telefon');
+    expect(sheet['B3']?.v ?? '').toBe('');
+  });
+
   it('should export activities excel without class schedules', () => {
     // given
     spyOn(service, 'download');

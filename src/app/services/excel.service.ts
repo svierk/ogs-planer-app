@@ -53,7 +53,7 @@ export class ExcelService {
     // calculate max column widths based on content
     const maxWidths = [];
     for (let i = 0; i < colCount; i++) {
-      const maxWidth = element.reduce((w, r) => Math.max(w, r[Object.keys(r)[i]].length), 10);
+      const maxWidth = element.reduce((w, r) => Math.max(w, `${r[Object.keys(r)[i]] ?? ''}`.length), 10);
       maxWidths.push({ wch: Math.max(colWidths[i].wch, maxWidth) });
     }
 
