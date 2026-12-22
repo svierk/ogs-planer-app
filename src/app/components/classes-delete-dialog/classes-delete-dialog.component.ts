@@ -10,6 +10,7 @@ import {
 } from '@angular/material/dialog';
 import { DbService } from 'src/app/services/db.service';
 import { ToastService } from 'src/app/services/toast.service';
+import { isConfirmKeyPress } from 'src/app/utils/confirm-key';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { MatButton } from '@angular/material/button';
 
@@ -35,6 +36,8 @@ export class ClassesDeleteDialogComponent {
 
   @HostListener('window:keydown.Enter', ['$event'])
   handleKeyDown(event: Event) {
+    if (!isConfirmKeyPress(event)) return;
+
     event.preventDefault();
     this.deleteClass();
     this.closeDialog();

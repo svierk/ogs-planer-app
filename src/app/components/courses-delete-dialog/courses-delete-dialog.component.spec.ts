@@ -58,4 +58,17 @@ describe('CoursesDeleteDialogComponent', () => {
     // then
     expect(component.deleteCourse).toHaveBeenCalledTimes(1);
   });
+
+  it('should not delete course after pressing enter on the cancel button', () => {
+    // given
+    spyOn(component, 'deleteCourse').and.callThrough();
+    document.body.appendChild(fixture.nativeElement as HTMLElement);
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[mat-dialog-close]');
+
+    // when
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+
+    // then
+    expect(component.deleteCourse).not.toHaveBeenCalled();
+  });
 });
