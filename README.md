@@ -9,7 +9,7 @@ Planungstool für den Ganztagsbereich einer Grundschule
 
 ## Vorschau
 
-<img src="./preview.png" alt="preview" width="700">
+<img src="./preview.webp" alt="preview" width="700">
 
 ## Über das Projekt
 
@@ -54,7 +54,7 @@ Um das Projekt lokal zum Laufen zu bringen, muss man nur das Repository mit [VS 
 
 ### Git Hooks
 
-Das Projekt umfasst clientseitige Pre-Commit Git Hooks unter Verwendung von [husky](https://github.com/typicode/husky) und [lint-staged](https://github.com/okonet/lint-staged). Nach der Installation aller Projektabhängigkeiten werden damit Prettier und Linter automatisch vor jedem Commit ausgeführt.
+Das Projekt umfasst clientseitige Pre-Commit Git Hooks unter Verwendung von [husky](https://github.com/typicode/husky) und [lint-staged](https://github.com/lint-staged/lint-staged). Nach der Installation aller Projektabhängigkeiten werden damit Prettier und Linter automatisch vor jedem Commit ausgeführt.
 
 ### Lokaler Entwicklungsserver
 
