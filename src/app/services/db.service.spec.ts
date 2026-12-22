@@ -29,235 +29,251 @@ describe('DbService', () => {
     expect(spy).toHaveBeenCalledWith();
   });
 
-  describe('ipc renderer methods', () => {
-    let mockIpcRenderer: jasmine.SpyObj<any>;
+  describe('bridge methods', () => {
+    let mockBridge: jasmine.SpyObj<any>;
 
     beforeEach(() => {
-      mockIpcRenderer = jasmine.createSpyObj('ipcRenderer', ['send', 'on']);
-      service.ipcRenderer = mockIpcRenderer;
+      mockBridge = jasmine.createSpyObj('bridge', ['send', 'on']);
+      service.bridge = mockBridge;
     });
 
     it('should call get children', () => {
       service.getChildren();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getChildren');
+      expect(mockBridge.send).toHaveBeenCalledWith('getChildren');
     });
 
     it('should call create child', () => {
       const child: Child = { firstName: 'Max', lastName: 'Mustermann' };
       service.createChild(child);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createChild', child);
+      expect(mockBridge.send).toHaveBeenCalledWith('createChild', child);
     });
 
     it('should call update child', () => {
       const child: Child = { id: 1, firstName: 'Max', lastName: 'Mustermann' };
       service.updateChild(child);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateChild', child);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateChild', child);
     });
 
     it('should call delete child', () => {
       service.deleteChild(1);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('deleteChild', 1);
+      expect(mockBridge.send).toHaveBeenCalledWith('deleteChild', 1);
     });
 
     it('should call get classes', () => {
       service.getClasses();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getClasses');
+      expect(mockBridge.send).toHaveBeenCalledWith('getClasses');
     });
 
     it('should call create class', () => {
       const classItem: Class = { name: '1a' };
       service.createClass(classItem);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createClass', classItem);
+      expect(mockBridge.send).toHaveBeenCalledWith('createClass', classItem);
     });
 
     it('should call update class', () => {
       const classItem: Class = { id: 1, name: '1a' };
       service.updateClass(classItem);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateClass', classItem);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateClass', classItem);
     });
 
     it('should call delete class', () => {
       service.deleteClass(1);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('deleteClass', 1);
+      expect(mockBridge.send).toHaveBeenCalledWith('deleteClass', 1);
     });
 
     it('should call get class schedules', () => {
       service.getClassSchedules();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getClassSchedules');
+      expect(mockBridge.send).toHaveBeenCalledWith('getClassSchedules');
     });
 
     it('should call get courses', () => {
       service.getCourses();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getCourses');
+      expect(mockBridge.send).toHaveBeenCalledWith('getCourses');
     });
 
     it('should call create course', () => {
       const course: Course = { name: 'Kurs', teacher: 'Lehrer', day: Days.Monday, start: '14:00', end: '15:00' };
       service.createCourse(course);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createCourse', course);
+      expect(mockBridge.send).toHaveBeenCalledWith('createCourse', course);
     });
 
     it('should call update course', () => {
       const course: Course = { id: 1, name: 'Kurs', teacher: 'Lehrer', day: Days.Monday, start: '14:00', end: '15:00' };
       service.updateCourse(course);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateCourse', course);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateCourse', course);
     });
 
     it('should call delete course', () => {
       service.deleteCourse(1);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('deleteCourse', 1);
+      expect(mockBridge.send).toHaveBeenCalledWith('deleteCourse', 1);
     });
 
     it('should call get early care', () => {
       service.getEarlyCare();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getEarlyCare');
+      expect(mockBridge.send).toHaveBeenCalledWith('getEarlyCare');
     });
 
     it('should call create early care', () => {
       const items: EarlyCare[] = [{ childId: 1, day: 'Montag', participation: 1, start: '1. Stunde' }];
       service.createEarlyCare(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createEarlyCare', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('createEarlyCare', items);
     });
 
     it('should call update early care', () => {
       const items: EarlyCare[] = [{ childId: 1, day: 'Montag', participation: 1, start: '1. Stunde' }];
       service.updateEarlyCare(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateEarlyCare', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateEarlyCare', items);
     });
 
     it('should call get lunch', () => {
       service.getLunch();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getLunch');
+      expect(mockBridge.send).toHaveBeenCalledWith('getLunch');
     });
 
     it('should call create lunch', () => {
       const items: Lunch[] = [{ childId: 1, day: 'Montag', participation: 1 }];
       service.createLunch(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createLunch', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('createLunch', items);
     });
 
     it('should call update lunch', () => {
       const items: Lunch[] = [{ childId: 1, day: 'Montag', participation: 1 }];
       service.updateLunch(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateLunch', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateLunch', items);
     });
 
     it('should call get homework', () => {
       service.getHomework();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getHomework');
+      expect(mockBridge.send).toHaveBeenCalledWith('getHomework');
     });
 
     it('should call create homework', () => {
       const items: Homework[] = [{ childId: 1, day: 'Montag', participation: 1 }];
       service.createHomework(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createHomework', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('createHomework', items);
     });
 
     it('should call update homework', () => {
       const items: Homework[] = [{ childId: 1, day: 'Montag', participation: 1 }];
       service.updateHomework(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateHomework', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateHomework', items);
     });
 
     it('should call get child courses', () => {
       service.getChildCourses();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getChildCourses');
+      expect(mockBridge.send).toHaveBeenCalledWith('getChildCourses');
     });
 
     it('should call create child courses', () => {
       const courseInfo: ChildCourse[] = [{ childId: 1, courseId: 1 }];
       service.createChildCourses(courseInfo);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createChildCourses', courseInfo);
+      expect(mockBridge.send).toHaveBeenCalledWith('createChildCourses', courseInfo);
     });
 
     it('should call update child courses with courses array', () => {
       const courses: ChildCourse[] = [{ childId: 1, courseId: 1 }];
       service.updateChildCourses(courses);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateChildCourses', courses);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateChildCourses', courses);
     });
 
     it('should call update child courses with number', () => {
       service.updateChildCourses(1);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updateChildCourses', 1);
+      expect(mockBridge.send).toHaveBeenCalledWith('updateChildCourses', 1);
     });
 
     it('should call get pickup', () => {
       service.getPickup();
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('getPickup');
+      expect(mockBridge.send).toHaveBeenCalledWith('getPickup');
     });
 
     it('should call create pickup', () => {
       const items: Pickup[] = [{ childId: 1, day: 'Montag', pickupType: 'Wird abgeholt' }];
       service.createPickup(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('createPickup', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('createPickup', items);
     });
 
     it('should call update pickup', () => {
       const items: Pickup[] = [{ childId: 1, day: 'Montag', pickupType: 'Wird abgeholt' }];
       service.updatePickup(items);
 
-      expect(mockIpcRenderer.send).toHaveBeenCalledWith('updatePickup', items);
+      expect(mockBridge.send).toHaveBeenCalledWith('updatePickup', items);
     });
   });
 
   describe('database backup', () => {
-    let mockIpcRenderer: jasmine.SpyObj<any>;
+    it('should return the path picked in the save dialog', async () => {
+      service.bridge = jasmine.createSpyObj('bridge', { exportDatabase: Promise.resolve('/tmp/backup.db') });
 
-    beforeEach(() => {
-      mockIpcRenderer = jasmine.createSpyObj('ipcRenderer', ['sendSync']);
-      service.ipcRenderer = mockIpcRenderer;
+      await expectAsync(service.exportDatabase()).toBeResolvedTo('/tmp/backup.db');
     });
 
-    it('should return the export target chosen in the main process', () => {
-      spyOnProperty(service, 'isElectron').and.returnValue(true);
-      mockIpcRenderer.sendSync.and.returnValue('/tmp/backup.db');
+    it('should return the result of the import', async () => {
+      service.bridge = jasmine.createSpyObj('bridge', { importDatabase: Promise.resolve('invalid') });
 
-      expect(service.exportDatabase()).toBe('/tmp/backup.db');
-      expect(mockIpcRenderer.sendSync).toHaveBeenCalledWith('exportDatabase');
+      await expectAsync(service.importDatabase()).toBeResolvedTo('invalid');
     });
 
-    it('should return the import source chosen in the main process', () => {
-      spyOnProperty(service, 'isElectron').and.returnValue(true);
-      mockIpcRenderer.sendSync.and.returnValue('/tmp/backup.db');
-
-      expect(service.importDatabase()).toBe('/tmp/backup.db');
-      expect(mockIpcRenderer.sendSync).toHaveBeenCalledWith('importDatabase');
+    it('should do nothing outside of the desktop app', async () => {
+      expect(service.isElectron).toBeFalse();
+      await expectAsync(service.exportDatabase()).toBeResolvedTo('');
+      await expectAsync(service.importDatabase()).toBeResolvedTo('');
     });
+  });
 
-    it('should not reach for the main process outside electron', () => {
-      spyOnProperty(service, 'isElectron').and.returnValue(false);
+  it('should pass data from the desktop app on to its subscribers', () => {
+    // given
+    const listeners: Record<string, (data: unknown) => void> = {};
+    const bridge = { on: (channel: string, listener: (data: unknown) => void) => (listeners[channel] = listener) };
+    (globalThis as any).ogsPlaner = bridge;
+    const connected = new DbService();
+    delete (globalThis as any).ogsPlaner;
 
-      expect(service.exportDatabase()).toBe('');
-      expect(service.importDatabase()).toBe('');
-      expect(mockIpcRenderer.sendSync).not.toHaveBeenCalled();
-    });
+    const subjects = {
+      getChildren: connected.children,
+      getClasses: connected.classes,
+      getClassSchedules: connected.classSchedules,
+      getCourses: connected.courses,
+      getEarlyCare: connected.earlyCare,
+      getLunch: connected.lunch,
+      getHomework: connected.homework,
+      getChildCourses: connected.childCourses,
+      getPickup: connected.pickup,
+    };
+
+    // then
+    for (const [channel, subject] of Object.entries(subjects)) {
+      const data = [{ id: channel }];
+      listeners[channel](data);
+
+      expect(subject.value as unknown).toBe(data);
+    }
   });
 });

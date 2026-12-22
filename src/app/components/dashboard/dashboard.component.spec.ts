@@ -38,52 +38,76 @@ describe('DashboardComponent', () => {
   });
 
   describe('database backup', () => {
-    it('should confirm a successful export', () => {
+    it('should confirm a successful export', async () => {
       // given
-      spyOn(component.dbService, 'exportDatabase').and.returnValue('/tmp/backup.db');
+      spyOn(component.dbService, 'exportDatabase').and.resolveTo('/tmp/backup.db');
       const toastSpy = spyOn(component.toastService, 'showSuccessToast');
 
       // when
-      component.exportDatabase();
+      await component.exportDatabase();
 
       // then
       expect(toastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should stay silent when the export was cancelled', () => {
+    it('should stay silent when the export was cancelled', async () => {
       // given
-      spyOn(component.dbService, 'exportDatabase').and.returnValue('');
+      spyOn(component.dbService, 'exportDatabase').and.resolveTo('');
       const toastSpy = spyOn(component.toastService, 'showSuccessToast');
 
       // when
-      component.exportDatabase();
+      await component.exportDatabase();
 
       // then
       expect(toastSpy).not.toHaveBeenCalled();
     });
 
-    it('should report an invalid import file', () => {
+    it('should report an invalid import file', async () => {
       // given
-      spyOn(component.dbService, 'importDatabase').and.returnValue('invalid');
+      spyOn(component.dbService, 'importDatabase').and.resolveTo('invalid');
       const toastSpy = spyOn(component.toastService, 'showErrorToast');
 
       // when
-      component.importDatabase();
+      await component.importDatabase();
 
       // then
       expect(toastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should stay silent when the import was cancelled', () => {
+    it('should stay silent when the import was cancelled', async () => {
       // given
-      spyOn(component.dbService, 'importDatabase').and.returnValue('');
+      spyOn(component.dbService, 'importDatabase').and.resolveTo('');
       const toastSpy = spyOn(component.toastService, 'showErrorToast');
 
       // when
-      component.importDatabase();
+      await component.importDatabase();
 
       // then
       expect(toastSpy).not.toHaveBeenCalled();
+    });
+
+    it('should report an export that failed', async () => {
+      // given
+      spyOn(component.dbService, 'exportDatabase').and.rejectWith(new Error('disk full'));
+      const toastSpy = spyOn(component.toastService, 'showErrorToast');
+
+      // when
+      await component.exportDatabase();
+
+      // then
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should report an import that failed', async () => {
+      // given
+      spyOn(component.dbService, 'importDatabase').and.rejectWith(new Error('file is gone'));
+      const toastSpy = spyOn(component.toastService, 'showErrorToast');
+
+      // when
+      await component.importDatabase();
+
+      // then
+      expect(toastSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

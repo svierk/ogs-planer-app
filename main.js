@@ -14,15 +14,47 @@ if (require('electron-squirrel-startup')) {
 
 let win;
 
+// Opens the database and, after an update, brings it to the current schema. That
+// happens in a transaction, so on failure nothing has been changed - but the
+// app must not go on and pretend that there is no data.
+function openDatabase() {
+  try {
+    require(path.join(__dirname, `${basePath}/dbmgr`));
+    return true;
+  } catch (error) {
+    dialog.showErrorBox(
+      'Datenbank konnte nicht geöffnet werden',
+      `Die erfassten Daten wurden nicht verändert. Sie liegen im Ordner:\n${app.getPath('userData')}\n\n${error.message}`
+    );
+    return false;
+  }
+}
+
 function onReady() {
+  if (!openDatabase()) {
+    app.quit();
+    return;
+  }
+
   win = new BrowserWindow({
     width: 1280,
     height: 720,
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false,
+      // The page only gets what preload.js exposes. These are Electron's
+      // defaults; they are spelled out because the data depends on them.
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
     },
   });
+
+  // The app consists of a single local page and never needs to leave it, open
+  // another window or use a device.
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+
   win.loadURL(
     url.format({
       pathname: path.join(__dirname, 'dist/ogs-planer-app/browser/index.html'),
@@ -57,7 +89,7 @@ if (app.requestSingleInstanceLock()) {
 //
 // A plain file copy is safe here: the database runs in SQLite's default
 // rollback-journal mode, so the .db file is complete between transactions.
-ipcMain.on('exportDatabase', (event) => {
+ipcMain.handle('exportDatabase', () => {
   const dbmgr = require(path.join(__dirname, `${basePath}/dbmgr`));
   const target = dialog.showSaveDialogSync(win, {
     title: 'Datenbank exportieren',
@@ -69,19 +101,21 @@ ipcMain.on('exportDatabase', (event) => {
     properties: ['createDirectory', 'showOverwriteConfirmation'],
   });
 
-  if (!target) {
-    event.returnValue = '';
-    return;
-  }
+  if (!target) return '';
+  if (path.resolve(target) === dbmgr.dbPath) throw new Error('The live database cannot be its own backup');
 
   fs.copyFileSync(dbmgr.dbPath, target);
-  event.returnValue = target;
+  return target;
 });
 
 // Counterpart to the export: lets a user move their data onto a new machine, and
 // - importantly - recover it after updating from a version that still kept the
 // database inside the app directory, where every update discarded it.
-ipcMain.on('importDatabase', (event) => {
+//
+// The live database is only touched in the very last step: the file is first
+// copied next to it, checked and upgraded there. Before the copy takes over, the
+// current data is backed up.
+ipcMain.handle('importDatabase', () => {
   const selection = dialog.showOpenDialogSync(win, {
     title: 'Datenbank importieren',
     filters: [{ name: 'SQLite Datenbank', extensions: ['db'] }],
@@ -89,21 +123,18 @@ ipcMain.on('importDatabase', (event) => {
   });
   const source = selection?.[0];
 
-  if (!source) {
-    event.returnValue = '';
-    return;
-  }
+  if (!source) return '';
 
-  // Guard against picking an arbitrary file: every SQLite database starts with
-  // this magic string.
-  const header = Buffer.alloc(16);
-  const handle = fs.openSync(source, 'r');
-  fs.readSync(handle, header, 0, 16, 0);
-  fs.closeSync(handle);
+  const dbmgr = require(path.join(__dirname, `${basePath}/dbmgr`));
+  const { InvalidDatabaseError, createBackup, stageImport } = require(path.join(__dirname, `${basePath}/backup`));
+  const staged = `${dbmgr.dbPath}.import`;
 
-  if (header.toString('utf8', 0, 15) !== 'SQLite format 3') {
-    event.returnValue = 'invalid';
-    return;
+  let content;
+  try {
+    content = stageImport(source, staged);
+  } catch (error) {
+    if (error instanceof InvalidDatabaseError) return 'invalid';
+    throw error;
   }
 
   const confirmed = dialog.showMessageBoxSync(win, {
@@ -112,22 +143,34 @@ ipcMain.on('importDatabase', (event) => {
     defaultId: 0,
     cancelId: 0,
     title: 'Datenbank importieren',
-    message: 'Die aktuelle Datenbank wird vollständig überschrieben.',
-    detail: 'Alle aktuell erfassten Daten gehen dabei verloren. Die App startet anschließend neu.',
+    message: 'Die aktuelle Datenbank wird vollständig ersetzt.',
+    detail:
+      `Die gewählte Datei enthält ${content.children} Schüler, ${content.classes} Klassen und ${content.courses} Kurse.\n\n` +
+      `Die aktuellen Daten werden vorher gesichert, im Ordner:\n${dbmgr.backupDir}\n\n` +
+      'Die App startet anschließend neu.',
   });
 
   if (confirmed !== 1) {
-    event.returnValue = '';
-    return;
+    fs.rmSync(staged, { force: true });
+    return '';
   }
 
-  const dbmgr = require(path.join(__dirname, `${basePath}/dbmgr`));
+  try {
+    createBackup(dbmgr.dbPath, dbmgr.backupDir);
+  } catch (error) {
+    fs.rmSync(staged, { force: true });
+    throw error;
+  }
 
   // Release the handle before the file underneath it is replaced, then restart
-  // so every model picks up the imported database.
+  // so every model picks up the imported database. Renaming is all or nothing:
+  // if it fails, the app comes back up with the previous data.
   dbmgr.db.close();
-  fs.copyFileSync(source, dbmgr.dbPath);
-  event.returnValue = source;
+  try {
+    fs.renameSync(staged, dbmgr.dbPath);
+  } catch (error) {
+    dialog.showErrorBox('Import fehlgeschlagen', `Die bisherigen Daten sind unverändert.\n\n${error.message}`);
+  }
 
   app.relaunch();
   app.exit(0);
