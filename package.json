@@ -41,7 +41,8 @@
   },
   "private": true,
   "overrides": {
-    "@electron/rebuild": "$@electron/rebuild"
+    "@electron/rebuild": "$@electron/rebuild",
+    "node-gyp": "^13.2.0"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
