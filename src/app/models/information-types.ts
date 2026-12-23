@@ -1,5 +1,5 @@
 export enum InformationTypes {
-  EmergencyContacts = 'Notfallkontake',
+  EmergencyContacts = 'Notfallkontakte',
   PickupAuthorizations = 'Abholberechtigungen',
   Allergies = 'Allergien',
 }
