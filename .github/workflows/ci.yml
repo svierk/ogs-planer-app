@@ -54,15 +54,21 @@ jobs:
       - name: Database Tests
         run: npm run test:db:ci
 
+      # Pull requests from forks have no access to secrets, so the two upload
+      # steps below are skipped there. The rest still runs, which keeps the
+      # required "Build" check passable for external contributions.
+      #
       # SONAR_TOKEN is the only credential this scan needs: pull request
       # decoration is handled by the SonarQube Cloud GitHub App, not by a token
       # passed in here.
       - name: SonarCloud Scan
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Codecov Coverage Upload
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: codecov/codecov-action@v7.1.1
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
