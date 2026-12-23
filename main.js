@@ -1,7 +1,6 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
-const url = require('url');
-const path = require('path');
-const fs = require('fs');
+const path = require('node:path');
+const fs = require('node:fs');
 const basePath = 'dist/ogs-planer-app/browser/assets/models';
 
 // Windows only: the Squirrel installer starts the app with --squirrel-install,
@@ -55,13 +54,7 @@ function onReady() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
 
-  win.loadURL(
-    url.format({
-      pathname: path.join(__dirname, 'dist/ogs-planer-app/browser/index.html'),
-      protocol: 'file:',
-      slashes: true,
-    })
-  );
+  void win.loadFile(path.join(__dirname, 'dist/ogs-planer-app/browser/index.html'));
 
   // include following line to open the chrome dev tools on app start
   // win.webContents.openDevTools();

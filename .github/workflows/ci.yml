@@ -52,7 +52,7 @@ jobs:
         run: npm run test:ci
 
       - name: Database Tests
-        run: npm run test:db
+        run: npm run test:db:ci
 
       # SONAR_TOKEN is the only credential this scan needs: pull request
       # decoration is handled by the SonarQube Cloud GitHub App, not by a token
