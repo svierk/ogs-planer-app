@@ -64,6 +64,8 @@ describe('ToasterComponent', () => {
     element.querySelector('button')?.click();
 
     // then
-    expect(toasts()).toEqual([['error', 'second', 'failed']]);
+    await vi.waitFor(() => {
+      expect(toasts()).toEqual([['error', 'second', 'failed']]);
+    });
   });
 });
