@@ -23,6 +23,7 @@ import { Lunch } from 'src/app/models/lunch';
 import { Pickup } from 'src/app/models/pickup';
 import { DbService } from 'src/app/services/db.service';
 import { ExcelService } from 'src/app/services/excel.service';
+import { CellValue } from 'src/app/utils/xlsx-writer';
 import { ChildrenCreateUpdateDialogComponent } from '../children-create-update-dialog/children-create-update-dialog.component';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -174,7 +175,7 @@ export class DashboardListDialogComponent implements OnInit {
         ...Object.fromEntries(dates.map((date) => [date, ''])),
       }));
 
-    void this.excelService.export(
+    this.excelService.export(
       rows,
       this.getFileName(monthSelect, day?.label, selectedClass, course),
       this.getFileHeading(day?.label, selectedClass, course)
@@ -210,7 +211,7 @@ export class DashboardListDialogComponent implements OnInit {
   }
 
   /** The columns that differ between the lists, or undefined if the child does not take part. */
-  private getDetails(child: Child, day?: string): Record<string, unknown> | undefined {
+  private getDetails(child: Child, day?: string): Record<string, CellValue> | undefined {
     const find = <T extends { childId: number; day: string }>(items: T[]) =>
       items.find((item) => item.childId === child.id && item.day === day);
     const contact = { Telefon: child.phone, Mobil: child.mobile };

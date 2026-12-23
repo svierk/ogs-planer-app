@@ -93,7 +93,7 @@ export class ChildrenTableComponent implements OnInit {
 
   download(child: Child) {
     const classId = child.classId ? Number.parseInt(child.classId) : undefined;
-    void this.excelService.exportActivities({
+    this.excelService.exportActivities({
       child: child,
       childClass: classId ? this.classes.find((c) => c.id === classId) : undefined,
       classSchedules: classId ? this.classSchedules.filter((s) => s.classId === classId) : [],
