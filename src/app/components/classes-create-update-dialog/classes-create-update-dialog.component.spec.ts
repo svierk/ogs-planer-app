@@ -124,4 +124,36 @@ describe('ClassesCreateUpdateDialogComponent', () => {
     // then
     expect(component.classForm.get('homeworkMonday')?.value).toEqual(HomeworkTimes.first);
   });
+
+  it('should not save a class without a name', () => {
+    // given
+    const createClass = vi.spyOn(component.dbService, 'createClass').mockReturnValue(undefined);
+
+    // when
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+
+    // then
+    expect(createClass).not.toHaveBeenCalled();
+    expect(component.dialogRef.close).not.toHaveBeenCalled();
+  });
+
+  it('should preselect the saved times of the class', () => {
+    // given
+    component.classItem = { id: 5, name: '1a' };
+    component.classSchedules = [
+      { classId: 6, day: 'Montag', lunchTime: LunchTimes.third, homeworkTime: HomeworkTimes.third },
+      { classId: 5, day: 'Montag', lunchTime: LunchTimes.second, homeworkTime: HomeworkTimes.second },
+    ];
+
+    // when
+    component.ngOnInit();
+
+    // then
+    expect(component.classForm.value).toMatchObject({
+      lunchMonday: LunchTimes.second,
+      homeworkMonday: HomeworkTimes.second,
+      lunchTuesday: LunchTimes.first,
+      homeworkTuesday: HomeworkTimes.first,
+    });
+  });
 });

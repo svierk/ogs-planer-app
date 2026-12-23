@@ -54,4 +54,21 @@ describe('ToastComponent', () => {
     expect(component.disposeEvent.emit).toHaveBeenCalledTimes(1);
     expect(component.toast.dispose).toHaveBeenCalledTimes(1);
   });
+
+  it('should emit dispose event once it has faded out', () => {
+    // given
+    fixture.componentRef.setInput('type', EventTypes.Success);
+    fixture.componentRef.setInput('title', 'success');
+    fixture.componentRef.setInput('message', 'success');
+    const emit = vi.spyOn(component.disposeEvent, 'emit');
+    fixture.detectChanges();
+    vi.spyOn(component.toast, 'dispose').mockReturnValue(undefined);
+
+    // when
+    component.toastEl.nativeElement.dispatchEvent(new Event('hidden.bs.toast'));
+
+    // then
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(component.toast.dispose).toHaveBeenCalledTimes(1);
+  });
 });

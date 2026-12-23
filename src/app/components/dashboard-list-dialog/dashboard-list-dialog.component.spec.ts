@@ -201,6 +201,15 @@ describe('DashboardListDialogComponent', () => {
       expect(create(ActivityTypes.Pickup, {}, data).rows[0].Hinweis).toBe('');
     });
 
+    it('should not contain a child that does not take part', () => {
+      const entry = { id: 123, childId: 123, day: 'Montag', participation: 0 };
+      const data = { earlyCare: [{ ...entry, start: '1. Stunde' }], lunch: [entry], homework: [entry] };
+
+      expect(create(ActivityTypes.EarlyCare, {}, data).rows).toEqual([]);
+      expect(create(ActivityTypes.Lunch, { classSelect: 123 }, data).rows).toEqual([]);
+      expect(create(ActivityTypes.Homework, { classSelect: 123 }, data).rows).toEqual([]);
+    });
+
     it('should not contain a pickup without a time', () => {
       const data = { pickup: [{ id: 123, childId: 123, day: 'Montag' }] };
 

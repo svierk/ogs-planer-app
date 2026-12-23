@@ -29,6 +29,22 @@ describe('ChildrenTableComponent', () => {
       { id: 1, childId: 1, day: DAY, participation: 1 },
       { id: 2, childId: 2, day: DAY, participation: 1 },
     ]);
+    dbService.earlyCare.next([
+      { id: 1, childId: 1, day: DAY, participation: 1, start: '1. Stunde' },
+      { id: 2, childId: 2, day: DAY, participation: 1, start: '1. Stunde' },
+    ]);
+    dbService.homework.next([
+      { id: 1, childId: 1, day: DAY, participation: 1 },
+      { id: 2, childId: 2, day: DAY, participation: 1 },
+    ]);
+    dbService.childCourses.next([
+      { id: 1, childId: 1, courseId: 7 },
+      { id: 2, childId: 2, courseId: 7 },
+    ]);
+    dbService.pickup.next([
+      { id: 1, childId: 1, day: DAY, pickupType: 'Wird abgeholt' },
+      { id: 2, childId: 2, day: DAY, pickupType: 'Wird abgeholt' },
+    ]);
 
     fixture = TestBed.createComponent(ChildrenTableComponent);
     element = fixture.nativeElement as HTMLElement;
@@ -51,11 +67,15 @@ describe('ChildrenTableComponent', () => {
 
     // then
     const data = exportActivities.mock.lastCall![0];
+    const activities = ['earlyCare', 'lunch', 'homework', 'childCourses', 'pickup'];
 
     expect(data.child.firstName).toBe('Ada');
     expect(data.childClass.name).toBe('1a');
     expect(data.classSchedules.map(({ id }: { id: number }) => id)).toEqual([1]);
-    expect(data.lunch.map(({ id }: { id: number }) => id)).toEqual([1]);
+
+    for (const activity of activities) {
+      expect(data[activity].map(({ id }: { id: number }) => id)).toEqual([1]);
+    }
   });
 
   it('should download the activities of a child without a class', () => {
