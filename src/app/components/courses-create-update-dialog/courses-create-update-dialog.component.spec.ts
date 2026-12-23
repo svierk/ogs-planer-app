@@ -92,4 +92,16 @@ describe('CoursesCreateUpdateDialogComponent', () => {
     // then
     expect(component.submit).toHaveBeenCalledTimes(1);
   });
+
+  it('should not save a course without a name', () => {
+    // given
+    const createCourse = vi.spyOn(component.dbService, 'createCourse').mockReturnValue(undefined);
+
+    // when
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+
+    // then
+    expect(createCourse).not.toHaveBeenCalled();
+    expect(component.dialogRef.close).not.toHaveBeenCalled();
+  });
 });

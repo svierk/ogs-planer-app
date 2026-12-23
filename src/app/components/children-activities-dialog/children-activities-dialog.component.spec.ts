@@ -138,4 +138,27 @@ describe('ChildrenActivitiesDialogComponent', () => {
     // then
     expect(component).toBeTruthy();
   });
+
+  it('should remove all courses of the child if none is selected', () => {
+    // given
+    for (const method of ['updateEarlyCare', 'updateLunch', 'updateHomework', 'updatePickup'] as const) {
+      vi.spyOn(component.dbService, method).mockReturnValue(undefined);
+    }
+    for (const method of ['getEarlyCare', 'getLunch', 'getHomework', 'getChildCourses', 'getPickup'] as const) {
+      vi.spyOn(component.dbService, method).mockReturnValue(undefined);
+    }
+    const updateChildCourses = vi.spyOn(component.dbService, 'updateChildCourses').mockReturnValue(undefined);
+    component.child = child;
+    component.courses = courses;
+    component.earlyCare = earlyCare;
+    component.childCourses = childCourses;
+    fixture.detectChanges();
+
+    // when
+    component.activitiesForm.get('coursesGroup.courseSelect')?.setValue([]);
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+
+    // then
+    expect(updateChildCourses).toHaveBeenCalledExactlyOnceWith(child.id);
+  });
 });
