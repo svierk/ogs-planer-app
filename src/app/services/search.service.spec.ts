@@ -19,7 +19,7 @@ describe('SearchService', () => {
 
   it('should allow searching', () => {
     // given
-    spyOn(service, 'search').and.callThrough();
+    vi.spyOn(service, 'search');
 
     // when
     service.search({ target: {} } as Event, new MatTableDataSource(items));
@@ -30,7 +30,7 @@ describe('SearchService', () => {
 
   it('should allow sorting', () => {
     // given
-    spyOn(service, 'sort').and.callThrough();
+    vi.spyOn(service, 'sort');
 
     // when
     service.sort({ active: 'default', direction: '' }, new MatTableDataSource(items));

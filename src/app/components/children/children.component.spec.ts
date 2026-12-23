@@ -3,7 +3,6 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ChildrenActivitiesActionComponent } from '../children-activities-action/children-activities-action.component';
 import { ChildrenCreateUpdateActionComponent } from '../children-create-update-action/children-create-update-action.component';
@@ -18,7 +17,6 @@ describe('ChildrenComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatDialogModule,
         MatFormFieldModule,
         MatInputModule,

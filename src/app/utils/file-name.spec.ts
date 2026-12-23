@@ -50,6 +50,6 @@ describe('sanitizeFileName', () => {
     const result = sanitizeFileName(`${'a'.repeat(119)}. tail`);
 
     expect(result.length).toBe(119);
-    expect(result.endsWith('a')).toBeTrue();
+    expect(result.endsWith('a')).toBe(true);
   });
 });

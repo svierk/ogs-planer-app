@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DbService } from 'src/app/services/db.service';
 import { ExcelService } from 'src/app/services/excel.service';
@@ -6,12 +7,12 @@ import { ChildrenTableComponent } from './children-table.component';
 const DAY = 'Montag';
 
 describe('ChildrenTableComponent', () => {
-  let exportActivities: jasmine.Spy;
+  let exportActivities: Mock;
   let fixture: ComponentFixture<ChildrenTableComponent>;
   let element: HTMLElement;
 
   beforeEach(() => {
-    exportActivities = jasmine.createSpy('exportActivities');
+    exportActivities = vi.fn().mockName('exportActivities');
     TestBed.configureTestingModule({ providers: [{ provide: ExcelService, useValue: { exportActivities } }] });
 
     const dbService = TestBed.inject(DbService);
@@ -49,7 +50,7 @@ describe('ChildrenTableComponent', () => {
     download(0);
 
     // then
-    const data = exportActivities.calls.mostRecent().args[0];
+    const data = exportActivities.mock.lastCall![0];
 
     expect(data.child.firstName).toBe('Ada');
     expect(data.childClass.name).toBe('1a');
@@ -62,7 +63,7 @@ describe('ChildrenTableComponent', () => {
     download(1);
 
     // then
-    const data = exportActivities.calls.mostRecent().args[0];
+    const data = exportActivities.mock.lastCall![0];
 
     expect(data.child.firstName).toBe('Bo');
     expect(data.childClass).toBeUndefined();

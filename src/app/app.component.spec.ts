@@ -13,15 +13,15 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     const dbService: Partial<DbService> = {
-      getChildren: jasmine.createSpy('getChildren'),
-      getClasses: jasmine.createSpy('getClasses'),
-      getCourses: jasmine.createSpy('getCourses'),
-      getEarlyCare: jasmine.createSpy('getEarlyCare'),
-      getLunch: jasmine.createSpy('getLunch'),
-      getHomework: jasmine.createSpy('getHomework'),
-      getChildCourses: jasmine.createSpy('getChildCourses'),
-      getPickup: jasmine.createSpy('getPickup'),
-      getClassSchedules: jasmine.createSpy('getClassSchedules'),
+      getChildren: vi.fn().mockName('getChildren'),
+      getClasses: vi.fn().mockName('getClasses'),
+      getCourses: vi.fn().mockName('getCourses'),
+      getEarlyCare: vi.fn().mockName('getEarlyCare'),
+      getLunch: vi.fn().mockName('getLunch'),
+      getHomework: vi.fn().mockName('getHomework'),
+      getChildCourses: vi.fn().mockName('getChildCourses'),
+      getPickup: vi.fn().mockName('getPickup'),
+      getClassSchedules: vi.fn().mockName('getClassSchedules'),
     };
 
     await TestBed.configureTestingModule({

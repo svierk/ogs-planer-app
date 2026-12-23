@@ -94,6 +94,6 @@ Der `overrides` Eintrag in der `package.json` hebt `node-gyp` auf Version 13 an,
 
 ### Unit Tests ausführen
 
-Durch `npm run test` oder `ng test` können die UI Unit Tests über [Karma](https://karma-runner.github.io) im Watch-Modus ausgeführt werden. Mittels `npm run test:coverage` werden alle Unit Tests inklusive Code Coverage Reporting ausgeführt. Der Report wird im Verzeichnis `coverage/` gespeichert.
+Durch `npm run test` oder `ng test` können die UI Unit Tests über [Vitest](https://vitest.dev) im Watch-Modus ausgeführt werden. Mittels `npm run test:coverage` werden alle Unit Tests inklusive Code Coverage Reporting ausgeführt. Der Report wird im Verzeichnis `coverage/` gespeichert.
 
 Der Hauptprozess (`main.js`) und die Datenbankschicht werden mit `npm run test:db` direkt in Node.js getestet. Electron wird dabei durch einen Platzhalter ersetzt, ein Build ist nicht nötig.

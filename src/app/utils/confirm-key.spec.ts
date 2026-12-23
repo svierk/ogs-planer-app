@@ -11,8 +11,8 @@ describe('isConfirmKeyPress', () => {
   };
 
   it('should accept a key press outside of a button', () => {
-    expect(press(globalThis)).toBeTrue();
-    expect(press(document.body)).toBeTrue();
+    expect(press(globalThis)).toBe(true);
+    expect(press(document.body)).toBe(true);
   });
 
   it('should leave a key press on a button to the button', () => {
@@ -22,12 +22,12 @@ describe('isConfirmKeyPress', () => {
     document.body.appendChild(button);
 
     // then
-    expect(press(button)).toBeFalse();
-    expect(press(label)).toBeFalse();
+    expect(press(button)).toBe(false);
+    expect(press(label)).toBe(false);
     button.remove();
   });
 
   it('should ignore a key that is held down', () => {
-    expect(press(document.body, { repeat: true })).toBeFalse();
+    expect(press(document.body, { repeat: true })).toBe(false);
   });
 });

@@ -4,7 +4,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Child } from 'src/app/models/child';
 import { Course } from 'src/app/models/course';
@@ -37,7 +36,6 @@ describe('ChildrenActivitiesDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        BrowserDynamicTestingModule,
         MatCardModule,
         MatDialogModule,
         MatInputModule,
@@ -46,8 +44,13 @@ describe('ChildrenActivitiesDialogComponent', () => {
         ChildrenActivitiesDialogComponent,
       ],
       providers: [
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        { provide: MatDialogRef, useFactory: () => jasmine.createSpyObj('MatDialogRef', ['close', 'afterClosed']) },
+        {
+          provide: MatDialogRef,
+          useFactory: () => ({
+            close: vi.fn().mockName('MatDialogRef.close'),
+            afterClosed: vi.fn().mockName('MatDialogRef.afterClosed'),
+          }),
+        },
         {
           provide: MAT_DIALOG_DATA,
           useValue: null,
@@ -82,16 +85,16 @@ describe('ChildrenActivitiesDialogComponent', () => {
 
   it('should create children activities', () => {
     // given
-    spyOn(component.dbService, 'createEarlyCare');
-    spyOn(component.dbService, 'createLunch');
-    spyOn(component.dbService, 'createHomework');
-    spyOn(component.dbService, 'createPickup');
-    spyOn(component.dbService, 'createChildCourses');
-    spyOn(component.dbService, 'getEarlyCare');
-    spyOn(component.dbService, 'getLunch');
-    spyOn(component.dbService, 'getHomework');
-    spyOn(component.dbService, 'getChildCourses');
-    spyOn(component.dbService, 'getPickup');
+    vi.spyOn(component.dbService, 'createEarlyCare').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'createLunch').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'createHomework').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'createPickup').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'createChildCourses').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getEarlyCare').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getLunch').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getHomework').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getChildCourses').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getPickup').mockReturnValue(undefined);
     component.child = child;
     component.courses = courses;
     component.childCourses = childCourses;
@@ -108,16 +111,16 @@ describe('ChildrenActivitiesDialogComponent', () => {
 
   it('should update children activities', () => {
     // given
-    spyOn(component.dbService, 'updateEarlyCare');
-    spyOn(component.dbService, 'updateLunch');
-    spyOn(component.dbService, 'updateHomework');
-    spyOn(component.dbService, 'updatePickup');
-    spyOn(component.dbService, 'updateChildCourses');
-    spyOn(component.dbService, 'getEarlyCare');
-    spyOn(component.dbService, 'getLunch');
-    spyOn(component.dbService, 'getHomework');
-    spyOn(component.dbService, 'getChildCourses');
-    spyOn(component.dbService, 'getPickup');
+    vi.spyOn(component.dbService, 'updateEarlyCare').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'updateLunch').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'updateHomework').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'updatePickup').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'updateChildCourses').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getEarlyCare').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getLunch').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getHomework').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getChildCourses').mockReturnValue(undefined);
+    vi.spyOn(component.dbService, 'getPickup').mockReturnValue(undefined);
     component.child = child;
     component.courses = courses;
     component.earlyCare = earlyCare;
