@@ -19,20 +19,28 @@ Technisch handelt es sich um eine Web-App bestehend aus [Angular](https://angula
 
 ## Installation
 
-Anwendungspakete werden für jedes Betriebssystem auf einem eigenen CI-Runner erzeugt, da Electron Forge immer nur die zur Plattform passenden Pakete bauen kann und die SQLite-Anbindung nativ pro Plattform kompiliert werden muss. Die Veröffentlichung erfolgt manuell.
+Die Pakete stehen unter [Releases](https://github.com/svierk/ogs-planer-app/releases/latest) bereit. Weitere Programme sind nicht nötig.
 
-| Betriebssystem | Datei                            | Hinweis                                                          |
-| -------------- | -------------------------------- | ---------------------------------------------------------------- |
-| Windows        | `OGS Planer-*  Setup.exe`        | Installer, richtet Startmenü- und Desktop-Verknüpfung ein        |
-| Windows        | `OGS Planer-win32-x64-*.zip`     | Ohne Installation: entpacken und `ogs-planer-app.exe` starten    |
-| macOS          | `OGS Planer-darwin-arm64-*.zip`  | Entpacken und `OGS Planer.app` in den Programme-Ordner ziehen    |
-| Linux          | `*.deb` / `*.rpm`                |                                                                  |
+| Betriebssystem                    | Datei                                                      | Installation                                                                     |
+| --------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Windows (64 Bit)                  | `OGS.Planer-*.Setup.exe`                                   | Ausführen, Administratorrechte sind nicht nötig                                  |
+| Windows (64 Bit), ohne Installer  | `OGS.Planer-win32-x64-*.zip`                               | Entpacken und `ogs-planer-app.exe` starten                                       |
+| macOS ab 13 (Apple-Chip, ab M1)   | `OGS.Planer-*-arm64.dmg`                                   | Öffnen und die App in den Ordner _Programme_ (_Applications_) ziehen             |
+| Linux (64 Bit)                    | `ogs-planer-app_*_amd64.deb` / `ogs-planer-app-*.x86_64.rpm` | Mit der Paketverwaltung installieren                                           |
 
 Die ZIP-Variante für Windows ist für Rechner gedacht, auf denen keine Software installiert werden darf – der entpackte Ordner ist sofort lauffähig.
 
-> **Hinweis zu Windows SmartScreen:** Die Anwendungspakete sind nicht signiert. Windows zeigt beim ersten Start deshalb die Warnung „Der Computer wurde durch Windows geschützt“. Über _Weitere Informationen_ → _Trotzdem ausführen_ lässt sich die App starten.
+> **Hinweis zu Windows SmartScreen:** Die Pakete sind nicht signiert. Windows zeigt beim ersten Start deshalb die Warnung „Der Computer wurde durch Windows geschützt“. Über _Weitere Informationen_ → _Trotzdem ausführen_ lässt sich die App starten.
 
-> **Hinweis zu macOS:** Die App ist nicht mit einem Apple-Zertifikat signiert, deshalb verhindert macOS den ersten Start. Danach lässt sie sich unter _Systemeinstellungen_ → _Datenschutz & Sicherheit_ über _Dennoch öffnen_ freigeben.
+> **Hinweis zu macOS:** Die App ist nicht mit einem Apple-Zertifikat signiert, deshalb verhindert macOS den ersten Start. Danach lässt sie sich unter _Systemeinstellungen_ → _Datenschutz & Sicherheit_ über _Dennoch öffnen_ freigeben. Das ist bei jedem heruntergeladenen Update erneut nötig.
+
+### Update und Umzug auf ein anderes Gerät
+
+Für ein Update die App beenden, die neue Version wie oben installieren und die alte dabei ersetzen. Bei der ZIP-Variante für Windows den neuen Ordner entpacken und den alten löschen. Die Daten liegen getrennt von der App und bleiben erhalten.
+
+> **Beim Update von einer Version vor 2.0.0:** Ältere Versionen haben die Daten noch im Anwendungsverzeichnis gespeichert. Vor dem Update also unbedingt _Datenbank exportieren_ ausführen und die Sicherung nach dem Update über _Datenbank importieren_ einlesen.
+
+Auf ein anderes Gerät kommen die Daten über _Datenbank exportieren_ auf dem Dashboard und dort _Datenbank importieren_. Der Import ersetzt den kompletten Datenbestand und startet die App neu.
 
 ### Datenbank und Sicherung
 
@@ -51,8 +59,6 @@ Das ist wichtig, weil der Windows-Installer jede Version in einen eigenen `app-<
 Zusätzlich legt die Anwendung vor jedem Import automatisch eine Sicherung der bisherigen Daten an, ebenso vor einem Update, das die Struktur der Datenbank ändert. Die Sicherungen liegen im Unterordner `backups` neben der Datenbank und lassen sich über _Datenbank importieren_ wieder einlesen. Es werden nur die letzten fünf aufbewahrt.
 
 > **Hinweis zum Datenschutz:** Sicherungen enthalten auch Daten von Schülern, die seitdem gelöscht wurden. Müssen Daten endgültig entfernt werden, sind auch die Dateien im Ordner `backups` und eigene Exporte zu löschen.
-
-> **Beim Update von einer Version vor 2.0.0:** Ältere Versionen haben die Daten noch im Anwendungsverzeichnis gespeichert. Vor dem Update also unbedingt _Datenbank exportieren_ ausführen und die Sicherung nach dem Update über _Datenbank importieren_ einlesen.
 
 ## Erste Schritte
 
@@ -78,7 +84,7 @@ Mittels `npm run build` oder `ng build` kann der Angular UI Build erstellt werde
 
 Durch Ausführen von `npm run make` kann der gesamte Electron Build erzeugt werden. Die Build-Artefakte werden im Verzeichnis `out/` gespeichert.
 
-Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssystem passen: unter Windows den Squirrel-Installer und ein ZIP, unter macOS ein ZIP, unter Linux `.deb` und `.rpm`. Ein vollständiger Satz an Anwendungspaketen entsteht deshalb nur in der CI, wo auf allen drei Betriebssystemen parallel gebaut wird (siehe `.github/workflows/ci.yml`). Für ein Release lassen sich die Pakete dort 30 Tage lang beim jeweiligen Lauf auf `main` als Artefakte `packages-*` herunterladen.
+Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssystem passen: unter Windows den Squirrel-Installer und ein ZIP, unter macOS ein DMG, unter Linux `.deb` und `.rpm`. Ein vollständiger Satz an Anwendungspaketen entsteht deshalb nur in der CI, wo auf allen drei Betriebssystemen parallel gebaut wird (siehe `.github/workflows/ci.yml`). Für ein Release lassen sich die Pakete dort 30 Tage lang beim jeweiligen Lauf auf `main` als Artefakte `packages-*` herunterladen. Sie werden von Hand an das Release gehängt, GitHub ersetzt dabei Leerzeichen in den Dateinamen durch Punkte.
 
 Unter Windows wird der Anwendungsinhalt zusätzlich in ein `app.asar` Archiv gepackt. Das reduziert die Anzahl der installierten Dateien erheblich, was dort Installation und den ersten Virenscan spürbar beschleunigt. Die native SQLite-Bibliothek bleibt dabei bewusst außerhalb des Archivs (`app.asar.unpacked`), da Windows keine DLL aus einem Archiv laden kann.
 
