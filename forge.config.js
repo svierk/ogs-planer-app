@@ -7,6 +7,7 @@
 //     it anywhere and run ogs-planer-app.exe
 const fs = require('fs');
 const path = require('path');
+const { MakerDmg } = require('./build/maker-dmg');
 
 // Forge appends the platform-specific extension (.ico / .icns) to this path.
 const ICON = path.join(__dirname, 'build', 'icons', 'icon');
@@ -90,8 +91,9 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-zip',
-      platforms: ['darwin', 'win32'],
+      platforms: ['win32'],
     },
+    new MakerDmg(),
     {
       name: '@electron-forge/maker-deb',
       config: {
