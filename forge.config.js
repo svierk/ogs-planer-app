@@ -7,9 +7,17 @@
 //     it anywhere and run ogs-planer-app.exe
 const fs = require('fs');
 const path = require('path');
+const { MakerDmg } = require('./build/maker-dmg');
 
 // Forge appends the platform-specific extension (.ico / .icns) to this path.
 const ICON = path.join(__dirname, 'build', 'icons', 'icon');
+
+// Shared by the .deb and the .rpm package. The categories decide where the
+// application menu lists the app; the default is "Utility".
+const LINUX_OPTIONS = {
+  icon: `${ICON}.png`,
+  categories: ['Education'],
+};
 
 // Matches everything the packaged app does not need: only these files, the build
 // output and the production dependencies go into it. The libraries of the user
@@ -47,8 +55,15 @@ module.exports = {
     // Planer") - that is what the window, the Start menu entry and the macOS
     // bundle are called. The binary itself keeps the hyphenated name so no
     // Windows shortcut or Squirrel command line has to deal with a space in the
-    // executable path.
-    executableName: 'ogs-planer-app',
+    // executable path. On macOS the packager also uses it as the display name of
+    // the app, so the user-facing name stays there.
+    executableName: process.platform === 'darwin' ? undefined : 'ogs-planer-app',
+
+    // macOS only: without these, the app identifies itself as
+    // com.electron.ogs-planer and is listed as a developer tool. The data does
+    // not depend on the identifier, its folder is named after `productName`.
+    appBundleId: 'com.sebastianoschwarz.ogs-planer',
+    appCategoryType: 'public.app-category.education',
 
     // Bundling the app into a single archive cuts the file count massively,
     // which on Windows is what makes installation and Defender's first scan
@@ -90,22 +105,19 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-zip',
-      platforms: ['darwin', 'win32'],
+      platforms: ['win32'],
     },
+    new MakerDmg(),
     {
       name: '@electron-forge/maker-deb',
       config: {
-        options: {
-          icon: `${ICON}.png`,
-        },
+        options: LINUX_OPTIONS,
       },
     },
     {
       name: '@electron-forge/maker-rpm',
       config: {
-        options: {
-          icon: `${ICON}.png`,
-        },
+        options: LINUX_OPTIONS,
       },
     },
   ],
