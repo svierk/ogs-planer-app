@@ -28,16 +28,18 @@ class MakerDmg extends MakerBase {
     const image = path.resolve(makeDir, 'dmg', targetArch, `${appName}-${packageJSON.version}-${targetArch}.dmg`);
     await this.ensureFile(image);
 
-    const content = await fs.mkdtemp(path.join(os.tmpdir(), 'ogs-planer-dmg-'));
+    // The content folder becomes the root of the image. It is a subfolder because
+    // mkdtemp makes its own folder private, and the image would keep that.
+    const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'ogs-planer-dmg-'));
+    const content = path.join(temp, 'content');
     try {
-      // The folder becomes the root of the image, but mkdtemp makes it private.
-      await fs.chmod(content, 0o755);
+      await fs.mkdir(content);
       // ditto keeps links and extended attributes, which the signature covers.
       await run('ditto', [path.join(dir, `${appName}.app`), path.join(content, `${appName}.app`)]);
       await fs.symlink('/Applications', path.join(content, 'Applications'));
       await createImage(appName, content, image);
     } finally {
-      await fs.rm(content, { recursive: true, force: true });
+      await fs.rm(temp, { recursive: true, force: true });
     }
     return [image];
   }
