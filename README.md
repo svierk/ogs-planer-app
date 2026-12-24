@@ -1,4 +1,4 @@
-# 📆 OGS Planer
+# <img src="./build/icons/icon.svg" alt="" width="36" align="top"> OGS Planer
 
 [![Build](https://github.com/svierk/ogs-planer-app/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/svierk/ogs-planer-app/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/svierk/ogs-planer-app?sort=semver)](https://github.com/svierk/ogs-planer-app/releases/latest)
@@ -89,6 +89,15 @@ Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssys
 Unter Windows wird der Anwendungsinhalt zusätzlich in ein `app.asar` Archiv gepackt. Das reduziert die Anzahl der installierten Dateien erheblich, was dort Installation und den ersten Virenscan spürbar beschleunigt. Die native SQLite-Bibliothek bleibt dabei bewusst außerhalb des Archivs (`app.asar.unpacked`), da Windows keine DLL aus einem Archiv laden kann.
 
 Der `overrides` Eintrag in der `package.json` hebt `node-gyp` auf Version 13 an, weil erst diese eine Version von `tar` ohne bekannte Sicherheitslücken verwendet. Er kann entfallen, sobald `@electron/rebuild`, das Electron Forge mitbringt, selbst `node-gyp` 13 voraussetzt.
+
+### App-Icon
+
+Das Icon hat eine einzige Quelle: `build/icons/icon.svg`. Toolbar, Favicon und dieses README verwenden die Datei direkt. Nach einer Änderung müssen die Dateien für die Anwendungspakete neu erzeugt werden:
+
+```bash
+npx @tauri-apps/cli icon build/icons/icon.svg --output tmp/icons
+cp tmp/icons/icon.{icns,ico,png} build/icons/
+```
 
 ### Code Formatierung
 
