@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { afterEach, beforeEach, describe, it } = require('node:test');
+const { setTimeout: wait } = require('node:timers/promises');
 const Database = require('better-sqlite3');
 const { startApp } = require('./support/app');
 
@@ -301,6 +302,9 @@ describe('updates', () => {
     autoUpdater.emit('error', new Error('no connection'));
     await assert.rejects(failed, /no connection/);
 
+    // Backups are named after the time in milliseconds and never overwrite each
+    // other. No user is as fast as this test.
+    await wait(10);
     const succeeded = invoke('installUpdate');
     autoUpdater.emit('update-downloaded');
     await succeeded;
