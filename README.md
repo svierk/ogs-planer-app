@@ -91,7 +91,15 @@ Mittels `npm run build` oder `ng build` kann der Angular UI Build erstellt werde
 
 Durch Ausführen von `npm run make` kann der gesamte Electron Build erzeugt werden. Die Build-Artefakte werden im Verzeichnis `out/` gespeichert.
 
-Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssystem passen: unter Windows den Squirrel-Installer und ein ZIP, unter macOS ein DMG, unter Linux `.deb` und `.rpm`. Ein vollständiger Satz an Anwendungspaketen entsteht deshalb nur in der CI, wo auf allen drei Betriebssystemen parallel gebaut wird (siehe `.github/workflows/ci.yml`). Für ein Release lassen sich die Pakete dort 30 Tage lang beim jeweiligen Lauf auf `main` als Artefakte `packages-*` herunterladen. Sie werden von Hand an das Release gehängt, GitHub ersetzt dabei Leerzeichen in den Dateinamen durch Punkte. Aus dem Windows-Build gehören immer auch `RELEASES` und `ogs_planer_app-*-full.nupkg` dazu: Ohne diese beiden Dateien kann die App das Update nicht selbst installieren.
+Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssystem passen: unter Windows den Squirrel-Installer und ein ZIP, unter macOS ein DMG, unter Linux `.deb` und `.rpm`. Ein vollständiger Satz an Anwendungspaketen entsteht deshalb nur in der CI, wo auf allen drei Betriebssystemen parallel gebaut wird (siehe `.github/workflows/ci.yml`). Die Artefakte `packages-*` lassen sich dort 30 Tage lang beim jeweiligen Lauf herunterladen.
+
+### Release veröffentlichen
+
+1. Im Pull Request die Version anheben: `npm version <version> --no-git-tag-version`.
+2. Nach dem Merge legt die CI auf `main` einen Release-Entwurf für diese Version an und hängt alle Pakete an. Gibt es den Entwurf schon, tauscht sie nur die Pakete aus, der Text bleibt erhalten.
+3. Den Text des Entwurfs prüfen und das Release auf GitHub veröffentlichen, sobald der Lauf abgeschlossen ist. Ab dann bieten installierte Apps das Update an.
+
+Ein veröffentlichtes Release ändert die CI nicht mehr. Für das Update aus der App heraus müssen `RELEASES` und `ogs_planer_app-*-full.nupkg` am Release bleiben, auch wenn sie niemand von Hand herunterlädt.
 
 Unter Windows wird der Anwendungsinhalt zusätzlich in ein `app.asar` Archiv gepackt. Das reduziert die Anzahl der installierten Dateien erheblich, was dort Installation und den ersten Virenscan spürbar beschleunigt. Die native SQLite-Bibliothek bleibt dabei bewusst außerhalb des Archivs (`app.asar.unpacked`), da Windows keine DLL aus einem Archiv laden kann.
 
