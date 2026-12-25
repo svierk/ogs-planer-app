@@ -6,7 +6,13 @@ import { UpdateDialogComponent } from './update-dialog.component';
 describe('UpdateDialogComponent', () => {
   let component: UpdateDialogComponent;
   let fixture: ComponentFixture<UpdateDialogComponent>;
-  const bridge = { setAutomaticUpdates: vi.fn(), findUpdate: vi.fn(), openDownloadPage: vi.fn() };
+  const bridge = {
+    setAutomaticUpdates: vi.fn(),
+    findUpdate: vi.fn(),
+    installUpdate: vi.fn(),
+    restartForUpdate: vi.fn(),
+    openDownloadPage: vi.fn(),
+  };
 
   const open = async () => {
     fixture.detectChanges();
@@ -37,6 +43,34 @@ describe('UpdateDialogComponent', () => {
 
     expect(text()).toContain('Version 2.4.0 ist verfügbar');
     expect(bridge.openDownloadPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('should install an update where that is possible', async () => {
+    component.updateService.installable.set(true);
+    bridge.findUpdate.mockResolvedValue('2.4.0');
+
+    await open();
+    button('Jetzt installieren')?.click();
+    fixture.detectChanges();
+    expect(text()).toContain('wird heruntergeladen');
+    await open();
+    button('Jetzt neu starten')?.click();
+
+    expect(text()).toContain('Version 2.4.0 ist installiert');
+    expect(bridge.restartForUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it('should lead to the download when the installation failed', async () => {
+    component.updateService.installable.set(true);
+    bridge.findUpdate.mockResolvedValue('2.4.0');
+    bridge.installUpdate.mockRejectedValue(new Error('blocked'));
+
+    await open();
+    button('Jetzt installieren')?.click();
+    await open();
+
+    expect(text()).toContain('konnte nicht installiert werden');
+    expect(button('Zum Download')).toBeDefined();
   });
 
   it('should say that the app is up to date', async () => {

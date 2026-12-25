@@ -7,12 +7,14 @@ describe('UpdateService', () => {
     getUpdateSettings: vi.fn(),
     setAutomaticUpdates: vi.fn(),
     findUpdate: vi.fn(),
+    installUpdate: vi.fn(),
+    restartForUpdate: vi.fn(),
     openDownloadPage: vi.fn(),
   };
 
   beforeEach(() => {
     vi.resetAllMocks();
-    bridge.getUpdateSettings.mockResolvedValue({ version: '2.3.0', automatic: true });
+    bridge.getUpdateSettings.mockResolvedValue({ version: '2.3.0', automatic: true, installable: true });
     bridge.findUpdate.mockResolvedValue('');
     service = TestBed.inject(UpdateService);
     service.bridge = bridge as any;
@@ -68,6 +70,41 @@ describe('UpdateService', () => {
     expect(bridge.findUpdate).toHaveBeenCalledTimes(1);
   });
 
+  it('should install an update and restart', async () => {
+    bridge.findUpdate.mockResolvedValue('2.4.0');
+    await service.start();
+    expect(service.installable()).toBe(true);
+
+    const installation = service.install();
+    expect(service.status()).toBe('installing');
+    await Promise.all([installation, service.install()]);
+    await service.restart();
+
+    expect(service.status()).toBe('installed');
+    expect(bridge.installUpdate).toHaveBeenCalledTimes(1);
+    expect(bridge.restartForUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not search again once an update is installed', async () => {
+    await service.install();
+
+    await service.search();
+
+    expect(bridge.findUpdate).not.toHaveBeenCalled();
+    expect(service.status()).toBe('installed');
+  });
+
+  it('should offer an update again after a failed installation', async () => {
+    bridge.findUpdate.mockResolvedValue('2.4.0');
+    bridge.installUpdate.mockRejectedValue(new Error('blocked'));
+
+    await service.install();
+    expect(service.status()).toBe('installation-failed');
+
+    await service.search();
+    expect(service.status()).toBe('available');
+  });
+
   it('should keep the setting when it cannot be saved', async () => {
     bridge.setAutomaticUpdates.mockRejectedValue(new Error('disk full'));
 
@@ -81,6 +118,7 @@ describe('UpdateService', () => {
 
     await service.start();
     await service.search();
+    await service.install();
 
     expect(service.status()).toBe('unknown');
   });

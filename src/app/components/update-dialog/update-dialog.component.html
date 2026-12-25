@@ -6,9 +6,32 @@
         <p>
           <strong>Version {{ updateService.availableVersion() }} ist verfügbar.</strong>
         </p>
+        @if (updateService.installable()) {
+          <p>Die erfassten Daten werden vor der Installation gesichert und bleiben erhalten.</p>
+        } @else {
+          <p>
+            Zum Aktualisieren die neue Version herunterladen, die App beenden und die alte Version ersetzen. Die
+            erfassten Daten bleiben erhalten.
+          </p>
+        }
+      }
+      @case ('installing') {
         <p>
-          Zum Aktualisieren die neue Version herunterladen, die App beenden und die alte Version ersetzen. Die erfassten
-          Daten bleiben erhalten.
+          Version {{ updateService.availableVersion() }} wird heruntergeladen und installiert. Das kann einige Minuten
+          dauern. Die App lässt sich währenddessen weiter benutzen.
+        </p>
+        <mat-progress-bar class="mb-16" mode="indeterminate" aria-label="Update wird installiert"></mat-progress-bar>
+      }
+      @case ('installed') {
+        <p>
+          <strong>Version {{ updateService.availableVersion() }} ist installiert.</strong>
+        </p>
+        <p>Sie wird nach einem Neustart der App verwendet.</p>
+      }
+      @case ('installation-failed') {
+        <p>
+          Das Update konnte nicht installiert werden. Die erfassten Daten sind unverändert. Die neue Version lässt sich
+          auch von Hand herunterladen und installieren.
         </p>
       }
       @case ('current') {
@@ -22,17 +45,31 @@
       }
     }
   </div>
-  <p>Installiert ist Version {{ updateService.installedVersion() }}.</p>
+  @if (updateService.status() !== 'installed') {
+    <p>Installiert ist Version {{ updateService.installedVersion() }}.</p>
+  }
   <mat-checkbox [checked]="updateService.automatic()" (change)="setAutomatic($event)">
     Beim Start automatisch nach Updates suchen
   </mat-checkbox>
 </div>
 <div mat-dialog-actions class="justify-content-center mb-16">
   <button mat-raised-button mat-dialog-close color="basic" class="mx-8">Schließen</button>
-  @if (updateService.status() === 'available') {
-    <button mat-raised-button color="primary" class="mx-8" (click)="openDownloadPage()">Zum Download</button>
-  }
-  @if (updateService.status() === 'failed') {
-    <button mat-raised-button color="primary" class="mx-8" (click)="updateService.search()">Erneut suchen</button>
+  @switch (action()) {
+    @case ('install') {
+      <button mat-raised-button color="primary" class="mx-8" (click)="updateService.install()">
+        Jetzt installieren
+      </button>
+    }
+    @case ('restart') {
+      <button mat-raised-button color="primary" class="mx-8" (click)="updateService.restart()">
+        Jetzt neu starten
+      </button>
+    }
+    @case ('download') {
+      <button mat-raised-button color="primary" class="mx-8" (click)="openDownloadPage()">Zum Download</button>
+    }
+    @case ('search') {
+      <button mat-raised-button color="primary" class="mx-8" (click)="updateService.search()">Erneut suchen</button>
+    }
   }
 </div>

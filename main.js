@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, net, shell } = require('electron');
+const { app, autoUpdater, BrowserWindow, dialog, ipcMain, net, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const basePath = 'dist/ogs-planer-app/browser/assets/models';
@@ -6,10 +6,10 @@ const basePath = 'dist/ogs-planer-app/browser/assets/models';
 // Windows only: the Squirrel installer starts the app with --squirrel-install,
 // --squirrel-updated, --squirrel-obsolete or --squirrel-uninstall to let it
 // create and remove its shortcuts. Those runs must not open a window - without
-// this guard a real app window flashes up during install and uninstall.
-if (require('electron-squirrel-startup')) {
-  app.quit();
-}
+// this guard a real app window flashes up during install and uninstall. They must
+// not count as a second instance either: while an update is installed, the app is
+// still running and would push its window to the front.
+const isInstallerRun = require('electron-squirrel-startup');
 
 let win;
 
@@ -63,7 +63,7 @@ function onReady() {
 // Nothing stops a Windows user from double-clicking the shortcut twice, and a
 // second instance would open its own SQLite handle on the same database file.
 // Keep one instance and surface the existing window instead.
-if (app.requestSingleInstanceLock()) {
+if (!isInstallerRun && app.requestSingleInstanceLock()) {
   app.on('second-instance', () => {
     if (!win) return;
     if (win.isMinimized()) win.restore();
@@ -181,6 +181,7 @@ const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
 ipcMain.handle('getUpdateSettings', () => ({
   version: app.getVersion(),
   automatic: loadUpdates().isAutomatic(settingsPath()),
+  installable: loadUpdates().isInstallable(process.platform, process.execPath),
 }));
 
 ipcMain.handle('setAutomaticUpdates', (_event, automatic) => {
@@ -190,6 +191,22 @@ ipcMain.handle('setAutomaticUpdates', (_event, automatic) => {
 ipcMain.handle('findUpdate', () =>
   loadUpdates().findUpdate((url, options) => net.fetch(url, options), app.getVersion())
 );
+
+// Windows installer only. The new version is placed next to the running one and
+// used from the next start on, so the user can keep working in the meantime. The
+// backup comes first: if it fails, nothing is installed.
+let installation;
+ipcMain.handle('installUpdate', () => {
+  installation ??= (async () => {
+    const dbmgr = require(path.join(__dirname, `${basePath}/dbmgr`));
+    const { createBackup } = require(path.join(__dirname, `${basePath}/backup`));
+    createBackup(dbmgr.dbPath, dbmgr.backupDir);
+    await loadUpdates().installUpdate(autoUpdater);
+  })().finally(() => (installation = undefined));
+  return installation;
+});
+
+ipcMain.handle('restartForUpdate', () => autoUpdater.quitAndInstall());
 
 // The address is fixed here, so the page cannot open anything else.
 ipcMain.handle('openDownloadPage', () => shell.openExternal(loadUpdates().DOWNLOAD_URL));
