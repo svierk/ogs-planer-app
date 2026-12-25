@@ -237,3 +237,39 @@ describe('import', () => {
     assert.equal(app.electron.called('relaunch').length, 1);
   });
 });
+
+describe('updates', () => {
+  const invoke = (...args) => app.electron.ipcMain.invoke(...args);
+
+  beforeEach(() => {
+    app = startApp(userData);
+  });
+
+  it('are looked for automatically until the user turns that off', () => {
+    assert.deepEqual(invoke('getUpdateSettings'), { version: '2.3.0', automatic: true });
+
+    invoke('setAutomaticUpdates', false);
+    app.close();
+    app = startApp(userData);
+
+    assert.equal(invoke('getUpdateSettings').automatic, false);
+  });
+
+  it('are found through the network of Electron', async () => {
+    app.electron.net.fetch = async () => Response.json({ tag_name: 'v2.4.0' });
+
+    assert.equal(await invoke('findUpdate'), '2.4.0');
+  });
+
+  it('report a missing connection', async () => {
+    await assert.rejects(invoke('findUpdate'), /offline/);
+  });
+
+  it('open only the download page of the app', () => {
+    invoke('openDownloadPage', 'https://example.com');
+
+    assert.deepEqual(app.electron.called('openExternal'), [
+      ['https://github.com/svierk/ogs-planer-app/releases/latest'],
+    ]);
+  });
+});

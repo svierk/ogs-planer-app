@@ -12,6 +12,12 @@
   <a mat-button routerLink="/children" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Schüler</a>
   <a mat-button routerLink="/classes" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Klassen</a>
   <a mat-button routerLink="/courses" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Kurse</a>
+  @if (updateService.availableVersion()) {
+    <button mat-button class="update" (click)="openUpdateDialog()">
+      <mat-icon>system_update_alt</mat-icon>
+      Update verfügbar
+    </button>
+  }
 </mat-toolbar>
 
 <!-- Main Content -->

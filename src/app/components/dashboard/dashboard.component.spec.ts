@@ -40,6 +40,14 @@ describe('DashboardComponent', () => {
     expect(dialogSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should open the update dialog', () => {
+    // when
+    component.openUpdateDialog();
+
+    // then
+    expect(dialogSpy).toHaveBeenCalledTimes(1);
+  });
+
   describe('database backup', () => {
     it('should confirm a successful export', async () => {
       // given

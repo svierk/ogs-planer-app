@@ -1,8 +1,11 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DbService } from './services/db.service';
+import { UpdateService } from './services/update.service';
 import { ToasterComponent } from './components/toaster/toaster.component';
 import { MatToolbar } from '@angular/material/toolbar';
-import { MatAnchor } from '@angular/material/button';
+import { MatAnchor, MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -11,10 +14,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrls: ['./app.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ToasterComponent, MatToolbar, MatAnchor, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ToasterComponent, MatToolbar, MatAnchor, MatButton, MatIcon, RouterLink, RouterLinkActive, RouterOutlet],
 })
 export class AppComponent implements OnInit {
   readonly dbService = inject(DbService);
+  readonly updateService = inject(UpdateService);
+  readonly dialog = inject(MatDialog);
 
   title = 'ogs-planer-app';
 
@@ -28,5 +33,12 @@ export class AppComponent implements OnInit {
     this.dbService.getHomework();
     this.dbService.getChildCourses();
     this.dbService.getPickup();
+    void this.updateService.start();
+  }
+
+  async openUpdateDialog() {
+    // On demand, like the pages: most starts do not need it.
+    const { UpdateDialogComponent } = await import('./components/update-dialog/update-dialog.component');
+    this.dialog.open(UpdateDialogComponent, { autoFocus: false });
   }
 }

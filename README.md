@@ -36,11 +36,15 @@ Die ZIP-Variante für Windows ist für Rechner gedacht, auf denen keine Software
 
 ### Update und Umzug auf ein anderes Gerät
 
+Ab Version 2.3.0 sucht die App bei jedem Start nach einer neuen Version und zeigt dann in der Kopfzeile _Update verfügbar_ an. Über _Nach Updates suchen_ auf dem Dashboard geht das auch jederzeit von Hand. Installiert wird das Update nicht automatisch, die App öffnet nur die Download-Seite.
+
 Für ein Update die App beenden, die neue Version wie oben installieren und die alte dabei ersetzen. Bei der ZIP-Variante für Windows den neuen Ordner entpacken und den alten löschen. Die Daten liegen getrennt von der App und bleiben erhalten.
 
 > **Beim Update von einer Version vor 2.0.0:** Ältere Versionen haben die Daten noch im Anwendungsverzeichnis gespeichert. Vor dem Update also unbedingt _Datenbank exportieren_ ausführen und die Sicherung nach dem Update über _Datenbank importieren_ einlesen.
 
 Auf ein anderes Gerät kommen die Daten über _Datenbank exportieren_ auf dem Dashboard und dort _Datenbank importieren_. Der Import ersetzt den kompletten Datenbestand und startet die App neu.
+
+> **Hinweis zum Datenschutz:** Für die Suche fragt die App bei GitHub die neueste Version ab. Dabei werden keine erfassten Daten übertragen, GitHub sieht aber wie bei jedem Seitenaufruf die IP-Adresse. Die automatische Suche lässt sich unter _Nach Updates suchen_ abschalten. Ohne Internetverbindung funktioniert die App uneingeschränkt.
 
 ### Datenbank und Sicherung
 

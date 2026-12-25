@@ -123,6 +123,14 @@
           </p>
         </mat-list-item>
         <mat-divider></mat-divider>
+        <mat-list-item (click)="openUpdateDialog()" (keydown.enter)="openUpdateDialog()" tabindex="0">
+          <mat-icon matListItemIcon>system_update_alt</mat-icon>
+          <h3 matListItemTitle>Nach Updates suchen</h3>
+          <p matListItemLine>
+            <span>Installiert ist Version {{ updateService.installedVersion() }}.</span>
+          </p>
+        </mat-list-item>
+        <mat-divider></mat-divider>
       </mat-action-list>
     </div>
   </div>

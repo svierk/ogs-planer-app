@@ -55,6 +55,7 @@ function fakeElectron(userData, { isOnlyInstance = true } = {}) {
     BrowserWindow,
     app: Object.assign(new EventEmitter(), {
       getPath: (name) => (name === 'userData' ? userData : path.join(userData, name)),
+      getVersion: () => '2.3.0',
       requestSingleInstanceLock: () => isOnlyInstance,
       quit: record('quit'),
       relaunch: record('relaunch'),
@@ -69,8 +70,12 @@ function fakeElectron(userData, { isOnlyInstance = true } = {}) {
     },
     ipcMain: Object.assign(new EventEmitter(), {
       handle: (channel, handler) => handlers.set(channel, handler),
-      invoke: (channel) => handlers.get(channel)({}),
+      invoke: (channel, ...args) => handlers.get(channel)({}, ...args),
     }),
+    // Tests must not depend on the network: without an answer set by a test, the
+    // app is offline.
+    net: { fetch: () => Promise.reject(new Error('offline')) },
+    shell: { openExternal: record('openExternal') },
   };
 }
 
@@ -80,7 +85,7 @@ exports.startApp = (userData, options) => {
     if (file === path.join(ROOT, 'main.js') || file.startsWith(path.join(ROOT, 'src'))) delete require.cache[file];
   }
   electron = fakeElectron(userData, options);
-  for (const name of ['app', 'BrowserWindow', 'dialog', 'ipcMain']) exports[name] = electron[name];
+  for (const name of ['app', 'BrowserWindow', 'dialog', 'ipcMain', 'net', 'shell']) exports[name] = electron[name];
 
   require(path.join(ROOT, 'main.js'));
   if (options?.isOnlyInstance !== false) electron.app.emit('ready');
