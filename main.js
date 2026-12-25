@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, net, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const basePath = 'dist/ogs-planer-app/browser/assets/models';
@@ -168,6 +168,31 @@ ipcMain.handle('importDatabase', () => {
   app.relaunch();
   app.exit(0);
 });
+
+// ##### UPDATES #####
+
+// The page has no access to the network, its content security policy does not
+// allow it. The main process asks GitHub instead, with Electron's own fetch: that
+// one uses the proxy of the operating system, which many schools rely on.
+
+const loadUpdates = () => require(path.join(__dirname, `${basePath}/updates`));
+const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+
+ipcMain.handle('getUpdateSettings', () => ({
+  version: app.getVersion(),
+  automatic: loadUpdates().isAutomatic(settingsPath()),
+}));
+
+ipcMain.handle('setAutomaticUpdates', (_event, automatic) => {
+  loadUpdates().setAutomatic(settingsPath(), automatic === true);
+});
+
+ipcMain.handle('findUpdate', () =>
+  loadUpdates().findUpdate((url, options) => net.fetch(url, options), app.getVersion())
+);
+
+// The address is fixed here, so the page cannot open anything else.
+ipcMain.handle('openDownloadPage', () => shell.openExternal(loadUpdates().DOWNLOAD_URL));
 
 // ##### CHILDREN DB ACTIONS #####
 

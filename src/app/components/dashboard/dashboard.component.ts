@@ -3,6 +3,7 @@ import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { ActivityTypes } from 'src/app/models/activity-types';
 import { InformationTypes } from 'src/app/models/information-types';
 import { DashboardListDialogComponent } from '../dashboard-list-dialog/dashboard-list-dialog.component';
+import { UpdateDialogComponent } from '../update-dialog/update-dialog.component';
 import {
   MatActionList,
   MatListSubheaderCssMatStyler,
@@ -15,6 +16,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatDivider } from '@angular/material/divider';
 import { DbService } from 'src/app/services/db.service';
 import { ToastService } from 'src/app/services/toast.service';
+import { UpdateService } from 'src/app/services/update.service';
 
 @Component({
   selector: 'ogs-dashboard',
@@ -38,6 +40,7 @@ export class DashboardComponent {
   readonly zone = inject(NgZone);
   readonly dbService = inject(DbService);
   readonly toastService = inject(ToastService);
+  readonly updateService = inject(UpdateService);
 
   ActivityTypes = ActivityTypes;
   InformationTypes = InformationTypes;
@@ -83,5 +86,9 @@ export class DashboardComponent {
     this.zone.run(() => {
       this.dialog.open(DashboardListDialogComponent, config);
     });
+  }
+
+  openUpdateDialog() {
+    this.dialog.open(UpdateDialogComponent, { autoFocus: false });
   }
 }

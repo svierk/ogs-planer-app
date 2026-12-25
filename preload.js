@@ -52,4 +52,8 @@ contextBridge.exposeInMainWorld('ogsPlaner', {
   },
   exportDatabase: () => ipcRenderer.invoke('exportDatabase'),
   importDatabase: () => ipcRenderer.invoke('importDatabase'),
+  getUpdateSettings: () => ipcRenderer.invoke('getUpdateSettings'),
+  setAutomaticUpdates: (automatic) => ipcRenderer.invoke('setAutomaticUpdates', automatic),
+  findUpdate: () => ipcRenderer.invoke('findUpdate'),
+  openDownloadPage: () => ipcRenderer.invoke('openDownloadPage'),
 });

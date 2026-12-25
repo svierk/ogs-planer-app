@@ -1,0 +1,38 @@
+<h1 mat-dialog-title class="text-center">Updates</h1>
+<div mat-dialog-content class="text-center">
+  <div aria-live="polite">
+    @switch (updateService.status()) {
+      @case ('available') {
+        <p>
+          <strong>Version {{ updateService.availableVersion() }} ist verfügbar.</strong>
+        </p>
+        <p>
+          Zum Aktualisieren die neue Version herunterladen, die App beenden und die alte Version ersetzen. Die erfassten
+          Daten bleiben erhalten.
+        </p>
+      }
+      @case ('current') {
+        <p>Die App ist auf dem neuesten Stand.</p>
+      }
+      @case ('failed') {
+        <p>Die Suche ist fehlgeschlagen. Möglicherweise besteht keine Verbindung zum Internet.</p>
+      }
+      @default {
+        <p>Suche nach Updates …</p>
+      }
+    }
+  </div>
+  <p>Installiert ist Version {{ updateService.installedVersion() }}.</p>
+  <mat-checkbox [checked]="updateService.automatic()" (change)="setAutomatic($event)">
+    Beim Start automatisch nach Updates suchen
+  </mat-checkbox>
+</div>
+<div mat-dialog-actions class="justify-content-center mb-16">
+  <button mat-raised-button mat-dialog-close color="basic" class="mx-8">Schließen</button>
+  @if (updateService.status() === 'available') {
+    <button mat-raised-button color="primary" class="mx-8" (click)="openDownloadPage()">Zum Download</button>
+  }
+  @if (updateService.status() === 'failed') {
+    <button mat-raised-button color="primary" class="mx-8" (click)="updateService.search()">Erneut suchen</button>
+  }
+</div>

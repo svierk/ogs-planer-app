@@ -15,3 +15,11 @@ it('exposes exactly the channels that the main process handles', () => {
   assert.ok(handled.length > 0);
   assert.deepEqual(exposed, handled);
 });
+
+it('calls exactly the functions that the main process offers', () => {
+  const offered = matches(read('main.js'), /ipcMain\.handle\('(\w+)'/g);
+  const called = matches(read('preload.js'), /ipcRenderer\.invoke\('(\w+)'/g);
+
+  assert.ok(offered.length > 0);
+  assert.deepEqual(called, offered);
+});
