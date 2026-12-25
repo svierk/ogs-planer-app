@@ -1,9 +1,17 @@
 const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { afterEach, beforeEach, describe, it } = require('node:test');
-const { findUpdate, isAutomatic, isNewer, setAutomatic } = require('../src/assets/models/updates');
+const {
+  findUpdate,
+  installUpdate,
+  isAutomatic,
+  isInstallable,
+  isNewer,
+  setAutomatic,
+} = require('../src/assets/models/updates');
 
 describe('isNewer', () => {
   it('compares versions by number', () => {
@@ -46,6 +54,32 @@ describe('findUpdate', () => {
   });
 });
 
+describe('installUpdate', () => {
+  const updaterThatEmits = (...event) =>
+    Object.assign(new EventEmitter(), {
+      setFeedURL({ url }) {
+        this.url = url;
+      },
+      checkForUpdates() {
+        this.emit(...event);
+      },
+    });
+
+  it('installs the latest release', async () => {
+    const updater = updaterThatEmits('update-downloaded');
+
+    await installUpdate(updater);
+
+    assert.equal(updater.url, 'https://github.com/svierk/ogs-planer-app/releases/latest/download');
+    assert.deepEqual(updater.eventNames(), []);
+  });
+
+  it('fails when the update fails or the release has no package', async () => {
+    await assert.rejects(installUpdate(updaterThatEmits('error', new Error('status 404'))), /status 404/);
+    await assert.rejects(installUpdate(updaterThatEmits('update-not-available')), /no newer package/);
+  });
+});
+
 describe('settings', () => {
   let directory;
   let file;
@@ -61,6 +95,16 @@ describe('settings', () => {
     assert.equal(isAutomatic(file), false);
     setAutomatic(file, true);
     assert.equal(isAutomatic(file), true);
+  });
+
+  it('offer the installation only for the Windows installer', () => {
+    const executable = path.join(directory, 'app-2.3.0', 'ogs-planer-app.exe');
+    assert.equal(isInstallable('win32', executable), false);
+
+    fs.mkdirSync(path.dirname(executable));
+    fs.writeFileSync(path.join(directory, 'Update.exe'), '');
+    assert.equal(isInstallable('win32', executable), true);
+    assert.equal(isInstallable('darwin', executable), false);
   });
 
   it('fall back to the default when the file is damaged', () => {

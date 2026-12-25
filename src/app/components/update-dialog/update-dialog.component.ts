@@ -1,8 +1,9 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { ToastService } from 'src/app/services/toast.service';
 import { UpdateService } from 'src/app/services/update.service';
 
@@ -12,11 +13,36 @@ import { UpdateService } from 'src/app/services/update.service';
   styleUrls: ['./update-dialog.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatDialogActions, MatDialogClose, MatButton, MatCheckbox],
+  imports: [
+    MatDialogTitle,
+    CdkScrollable,
+    MatDialogContent,
+    MatDialogActions,
+    MatDialogClose,
+    MatButton,
+    MatCheckbox,
+    MatProgressBar,
+  ],
 })
 export class UpdateDialogComponent implements OnInit {
   readonly updateService = inject(UpdateService);
   readonly toastService = inject(ToastService);
+
+  /** What the user can do next, besides closing the dialog. */
+  readonly action = computed(() => {
+    switch (this.updateService.status()) {
+      case 'available':
+        return this.updateService.installable() ? 'install' : 'download';
+      case 'installed':
+        return 'restart';
+      case 'installation-failed':
+        return 'download';
+      case 'failed':
+        return 'search';
+      default:
+        return undefined;
+    }
+  });
 
   ngOnInit() {
     // Also when an update is known already: there may be an even newer one.

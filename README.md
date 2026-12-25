@@ -36,9 +36,12 @@ Die ZIP-Variante für Windows ist für Rechner gedacht, auf denen keine Software
 
 ### Update und Umzug auf ein anderes Gerät
 
-Ab Version 2.3.0 sucht die App bei jedem Start nach einer neuen Version und zeigt dann in der Kopfzeile _Update verfügbar_ an. Über _Nach Updates suchen_ auf dem Dashboard geht das auch jederzeit von Hand. Installiert wird das Update nicht automatisch, die App öffnet nur die Download-Seite.
+Ab Version 2.3.0 sucht die App bei jedem Start nach einer neuen Version und zeigt dann in der Kopfzeile _Update verfügbar_ an. Über _Nach Updates suchen_ auf dem Dashboard geht das auch jederzeit von Hand.
 
-Für ein Update die App beenden, die neue Version wie oben installieren und die alte dabei ersetzen. Bei der ZIP-Variante für Windows den neuen Ordner entpacken und den alten löschen. Die Daten liegen getrennt von der App und bleiben erhalten.
+- **Windows mit Installer:** _Jetzt installieren_ sichert die Daten, lädt die neue Version herunter und installiert sie. Nach einem Neustart der App wird sie verwendet.
+- **Windows ohne Installer, macOS und Linux:** Die App öffnet die Download-Seite, installiert wird von Hand.
+
+Für ein Update von Hand die App beenden, die neue Version wie oben installieren und die alte dabei ersetzen. Bei der ZIP-Variante für Windows den neuen Ordner entpacken und den alten löschen. Die Daten liegen getrennt von der App und bleiben erhalten.
 
 > **Beim Update von einer Version vor 2.0.0:** Ältere Versionen haben die Daten noch im Anwendungsverzeichnis gespeichert. Vor dem Update also unbedingt _Datenbank exportieren_ ausführen und die Sicherung nach dem Update über _Datenbank importieren_ einlesen.
 
@@ -60,7 +63,7 @@ Das ist wichtig, weil der Windows-Installer jede Version in einen eigenen `app-<
 
 Über das Dashboard lässt sich die Datenbank jederzeit exportieren (_Datenbank exportieren_) und aus einem solchen Export wiederherstellen (_Datenbank importieren_). Der Import ersetzt den kompletten Datenbestand und startet die Anwendung anschließend neu. Beschädigte Dateien und Datenbanken anderer Programme werden abgelehnt, ohne die vorhandenen Daten zu verändern.
 
-Zusätzlich legt die Anwendung vor jedem Import automatisch eine Sicherung der bisherigen Daten an, ebenso vor einem Update, das die Struktur der Datenbank ändert. Die Sicherungen liegen im Unterordner `backups` neben der Datenbank und lassen sich über _Datenbank importieren_ wieder einlesen. Es werden nur die letzten fünf aufbewahrt.
+Zusätzlich legt die Anwendung vor jedem Import automatisch eine Sicherung der bisherigen Daten an, ebenso vor einem Update über _Jetzt installieren_ und vor einem, das die Struktur der Datenbank ändert. Die Sicherungen liegen im Unterordner `backups` neben der Datenbank und lassen sich über _Datenbank importieren_ wieder einlesen. Es werden nur die letzten fünf aufbewahrt.
 
 > **Hinweis zum Datenschutz:** Sicherungen enthalten auch Daten von Schülern, die seitdem gelöscht wurden. Müssen Daten endgültig entfernt werden, sind auch die Dateien im Ordner `backups` und eigene Exporte zu löschen.
 
@@ -88,7 +91,7 @@ Mittels `npm run build` oder `ng build` kann der Angular UI Build erstellt werde
 
 Durch Ausführen von `npm run make` kann der gesamte Electron Build erzeugt werden. Die Build-Artefakte werden im Verzeichnis `out/` gespeichert.
 
-Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssystem passen: unter Windows den Squirrel-Installer und ein ZIP, unter macOS ein DMG, unter Linux `.deb` und `.rpm`. Ein vollständiger Satz an Anwendungspaketen entsteht deshalb nur in der CI, wo auf allen drei Betriebssystemen parallel gebaut wird (siehe `.github/workflows/ci.yml`). Für ein Release lassen sich die Pakete dort 30 Tage lang beim jeweiligen Lauf auf `main` als Artefakte `packages-*` herunterladen. Sie werden von Hand an das Release gehängt, GitHub ersetzt dabei Leerzeichen in den Dateinamen durch Punkte.
+Electron Forge erzeugt dabei immer nur die Pakete, die zum aktuellen Betriebssystem passen: unter Windows den Squirrel-Installer und ein ZIP, unter macOS ein DMG, unter Linux `.deb` und `.rpm`. Ein vollständiger Satz an Anwendungspaketen entsteht deshalb nur in der CI, wo auf allen drei Betriebssystemen parallel gebaut wird (siehe `.github/workflows/ci.yml`). Für ein Release lassen sich die Pakete dort 30 Tage lang beim jeweiligen Lauf auf `main` als Artefakte `packages-*` herunterladen. Sie werden von Hand an das Release gehängt, GitHub ersetzt dabei Leerzeichen in den Dateinamen durch Punkte. Aus dem Windows-Build gehören immer auch `RELEASES` und `ogs_planer_app-*-full.nupkg` dazu: Ohne diese beiden Dateien kann die App das Update nicht selbst installieren.
 
 Unter Windows wird der Anwendungsinhalt zusätzlich in ein `app.asar` Archiv gepackt. Das reduziert die Anzahl der installierten Dateien erheblich, was dort Installation und den ersten Virenscan spürbar beschleunigt. Die native SQLite-Bibliothek bleibt dabei bewusst außerhalb des Archivs (`app.asar.unpacked`), da Windows keine DLL aus einem Archiv laden kann.
 

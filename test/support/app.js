@@ -76,6 +76,11 @@ function fakeElectron(userData, { isOnlyInstance = true } = {}) {
     // app is offline.
     net: { fetch: () => Promise.reject(new Error('offline')) },
     shell: { openExternal: record('openExternal') },
+    autoUpdater: Object.assign(new EventEmitter(), {
+      setFeedURL: record('setFeedURL'),
+      checkForUpdates: record('checkForUpdates'),
+      quitAndInstall: record('quitAndInstall'),
+    }),
   };
 }
 
@@ -85,7 +90,8 @@ exports.startApp = (userData, options) => {
     if (file === path.join(ROOT, 'main.js') || file.startsWith(path.join(ROOT, 'src'))) delete require.cache[file];
   }
   electron = fakeElectron(userData, options);
-  for (const name of ['app', 'BrowserWindow', 'dialog', 'ipcMain', 'net', 'shell']) exports[name] = electron[name];
+  for (const name of ['app', 'autoUpdater', 'BrowserWindow', 'dialog', 'ipcMain', 'net', 'shell'])
+    exports[name] = electron[name];
 
   require(path.join(ROOT, 'main.js'));
   if (options?.isOnlyInstance !== false) electron.app.emit('ready');

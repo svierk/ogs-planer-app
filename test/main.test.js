@@ -246,7 +246,11 @@ describe('updates', () => {
   });
 
   it('are looked for automatically until the user turns that off', () => {
-    assert.deepEqual(invoke('getUpdateSettings'), { version: '2.3.0', automatic: true });
+    assert.deepEqual(invoke('getUpdateSettings'), {
+      version: '2.3.0',
+      automatic: true,
+      installable: false,
+    });
 
     invoke('setAutomaticUpdates', false);
     app.close();
@@ -263,6 +267,43 @@ describe('updates', () => {
 
   it('report a missing connection', async () => {
     await assert.rejects(invoke('findUpdate'), /offline/);
+  });
+
+  it('are installed once, after a backup', async () => {
+    app.send('createChild', { firstName: 'Ada', lastName: 'Test' });
+    const { autoUpdater } = app.electron;
+    let backupsBefore;
+    autoUpdater.checkForUpdates = () => (backupsBefore = backups());
+
+    const installations = [invoke('installUpdate'), invoke('installUpdate')];
+    autoUpdater.emit('update-downloaded');
+    await Promise.all(installations);
+
+    assert.equal(backupsBefore.length, 1);
+    assert.deepEqual(firstNames(path.join(userData, 'backups', backupsBefore[0])), ['Ada']);
+    assert.equal(app.electron.called('setFeedURL').length, 1);
+
+    invoke('restartForUpdate');
+    assert.equal(app.electron.called('quitAndInstall').length, 1);
+  });
+
+  it('are not installed without a backup', async () => {
+    fs.writeFileSync(path.join(userData, 'backups'), 'not a directory');
+
+    await assert.rejects(invoke('installUpdate'));
+
+    assert.equal(app.electron.called('checkForUpdates').length, 0);
+  });
+
+  it('can be installed again after a failure', async () => {
+    const { autoUpdater } = app.electron;
+    const failed = invoke('installUpdate');
+    autoUpdater.emit('error', new Error('no connection'));
+    await assert.rejects(failed, /no connection/);
+
+    const succeeded = invoke('installUpdate');
+    autoUpdater.emit('update-downloaded');
+    await succeeded;
   });
 
   it('open only the download page of the app', () => {
