@@ -1,7 +1,8 @@
 name: Build
 
 # Validates every change to this repository: formatting, linting, unit tests
-# with coverage reporting and, finally, the Angular and Electron builds.
+# with coverage reporting and, finally, the Angular and Electron builds. On main,
+# the packages are then attached to the draft of the next release.
 #
 # Every `uses:` reference is pinned to an exact release tag so that an update is
 # always an explicit, reviewable change - Dependabot keeps those pins current
@@ -14,7 +15,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Least-privilege token: this workflow only reads the repository.
+# Least-privilege token: this workflow only reads the repository. The release job
+# is the only exception.
 permissions:
   contents: read
 
@@ -126,9 +128,8 @@ jobs:
       - name: Electron Build
         run: npm run make
 
-      # The packages of a release are attached by hand and no single machine can
-      # build them all, so keep what was built here. Pull requests only need to
-      # know that packaging works.
+      # No single machine can build all packages, so keep what was built here for
+      # the release job. Pull requests only need to know that packaging works.
       - name: Keep Packages
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7.0.2
@@ -137,3 +138,33 @@ jobs:
           path: out/make/
           if-no-files-found: error
           retention-days: 30
+
+  # Fills the draft release of the version in package.json. Publishing it stays a
+  # manual step, and a published release is never changed.
+  release:
+    name: Draft Release
+    needs: package
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to create the draft and to attach the packages
+    # One at a time, so that two builds never mix their packages in one draft.
+    concurrency:
+      group: draft-release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get Packages
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: packages-*
+          path: packages
+
+      - name: Update Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: ./build/draft-release.sh packages "$GITHUB_SHA"
