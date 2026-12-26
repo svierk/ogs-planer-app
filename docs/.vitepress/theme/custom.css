@@ -1,0 +1,322 @@
+/**
+ * A plain look for schools: the default theme of VitePress with the font, the blue toolbar and the
+ * clouds of the app. Flat surfaces and thin borders, no gradients, glows or animations.
+ */
+
+/* The files of the app, see src/styles.scss */
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto';
+  font-weight: 400;
+  src: url('../../../src/assets/fonts/roboto-v30-latin-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto';
+  font-style: italic;
+  font-weight: 400;
+  src: url('../../../src/assets/fonts/roboto-v30-latin-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto';
+  font-weight: 500;
+  src: url('../../../src/assets/fonts/roboto-v30-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto';
+  font-weight: 700;
+  src: url('../../../src/assets/fonts/roboto-v30-latin-700.woff2') format('woff2');
+}
+
+:root {
+  /* The toolbar of the app and its active entry */
+  --toolbar: #3f51b5;
+  --toolbar-active: #21328e;
+  --clouds: #eee;
+
+  --vp-font-family-base: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --vp-c-brand-1: #3f51b5;
+  --vp-c-brand-2: #303f9f;
+  --vp-c-brand-3: #3f51b5;
+  --vp-c-brand-soft: rgba(63, 81, 181, 0.1);
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+  --vp-nav-bg-color: var(--toolbar);
+}
+
+/* Dark mode uses a lighter blue for sufficient contrast. */
+.dark {
+  --toolbar: #303f9f;
+  --toolbar-active: #1a237e;
+  --clouds: #222226;
+
+  --vp-c-brand-1: #9fa8da;
+  --vp-c-brand-2: #c5cae9;
+  --vp-c-brand-3: #3f51b5;
+  --vp-c-brand-soft: rgba(121, 134, 203, 0.18);
+}
+
+/* --- Toolbar --- */
+
+/* Also above the sidebar and next to the content, which the default theme leaves transparent */
+.VPNav.VPNav {
+  background: var(--toolbar);
+}
+
+.VPNavBar.VPNavBar {
+  --vp-c-text-1: #fff;
+  --vp-c-text-2: rgba(255, 255, 255, 0.85);
+  --vp-c-text-3: rgba(255, 255, 255, 0.7);
+  --vp-c-brand-1: #fff;
+  --vp-c-divider: rgba(255, 255, 255, 0.3);
+  --vp-c-border: rgba(255, 255, 255, 0.5);
+  --vp-c-gutter: transparent;
+  --vp-c-bg-alt: rgba(255, 255, 255, 0.14);
+  --vp-input-switch-bg-color: rgba(255, 255, 255, 0.2);
+
+  background: var(--toolbar);
+}
+
+.VPNavBar.VPNavBar .content-body {
+  background: transparent;
+}
+
+/* The menu that opens from the toolbar on tablets is an ordinary light or dark surface. */
+.VPNavBar .VPMenu {
+  --vp-c-text-1: #3c3c43;
+  --vp-c-text-2: #67676c;
+  --vp-c-divider: #e2e2e3;
+  --vp-input-switch-bg-color: #ebebef;
+}
+
+.dark .VPNavBar .VPMenu {
+  --vp-c-text-1: #dfdfd6;
+  --vp-c-text-2: #98989f;
+  --vp-c-divider: #2e2e32;
+  --vp-input-switch-bg-color: #32363f;
+}
+
+.VPNavBar .VPNavBarTitle .title {
+  border-bottom: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* The active entry looks like the active button in the toolbar of the app. */
+.VPNavBar .VPNavBarMenuLink {
+  padding: 0 4px;
+}
+
+.VPNavBar .VPNavBarMenuLink span {
+  display: inline-block;
+  padding: 8px;
+  line-height: 20px;
+  border-radius: 4px;
+}
+
+.VPNavBar .VPNavBarMenuLink.active span {
+  background: var(--toolbar-active);
+}
+
+.VPNavBar :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* On tablets the menu is too wide next to the search field with its shortcut. */
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBarSearch .DocSearch-Button-Keys {
+    display: none;
+  }
+}
+
+/* --- Landing page --- */
+
+.VPHome .VPHero {
+  position: relative;
+}
+
+/* The clouds in the background of the app */
+.VPHome .VPHero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--clouds);
+  mask: url('/images/clouds.svg') center bottom -200px / 2100px auto no-repeat;
+  content: '';
+}
+
+/* The headline says what the app does; the default size is made for a short slogan. */
+.VPHero .heading .name,
+.VPHero .heading .text {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* The name is a label above the headline */
+.VPHero .heading .name {
+  display: block;
+  padding-bottom: 12px;
+  font-size: 20px;
+}
+
+.VPHero .tagline {
+  padding-top: 20px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.VPHero .actions {
+  padding-top: 32px;
+}
+
+.VPHero .actions .VPButton {
+  border-radius: 4px;
+}
+
+/* On the clouds, the gray of the default theme is hard to tell from the background. */
+.VPHero .actions .VPButton.alt {
+  border-color: var(--vp-c-divider);
+  background: var(--vp-c-bg);
+}
+
+.VPHero .actions .VPButton.alt:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* The default theme expects a round logo. This is a wide screenshot. */
+.VPHero .image {
+  margin: 0 0 2rem;
+}
+
+.VPHero .image-bg {
+  display: none;
+}
+
+.VPHero .image-container {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
+  transform: none;
+}
+
+@media (min-width: 960px) {
+  .VPHome .VPHero {
+    padding-top: calc(var(--vp-nav-height) + 80px);
+    padding-bottom: 80px;
+  }
+
+  .VPHero .container {
+    gap: 64px;
+    align-items: center;
+  }
+
+  .VPHero .main {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .VPHero .heading .text {
+    font-size: 38px;
+    line-height: 1.25;
+  }
+
+  .VPHero .image {
+    flex: 0 0 52%;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .VPHero .image-container {
+    max-width: none;
+  }
+}
+
+.VPHome .VPFeatures {
+  margin-top: 48px;
+}
+
+.VPHome .VPFeatures .VPFeature {
+  border-color: var(--vp-c-divider);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+}
+
+.VPHome .VPFeatures .VPFeature.link:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* --- Documentation pages --- */
+
+/* Screenshots open larger (components/ImageZoom.vue). */
+.vp-doc img {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+}
+
+.vp-doc img.image-zoomable {
+  cursor: zoom-in;
+}
+
+.vp-doc img.image-zoomable:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+html.image-zoom-open {
+  overflow: hidden;
+}
+
+/* Screenshots of forms are narrower than the text. */
+.vp-doc img.form {
+  max-width: min(100%, 480px);
+  margin: 24px auto;
+}
+
+.vp-doc .app-window {
+  margin: 24px 0;
+}
+
+/* The video on the landing page with its heading and the sentence below */
+.vp-doc .app-window.teaser {
+  max-width: 860px;
+  margin: 24px auto;
+}
+
+.VPHome .vp-doc h2,
+.VPHome .vp-doc p {
+  text-align: center;
+}
+
+/**
+ * Tables fill the content width. Wider ones scroll inside .table-scroll (added by the markdown
+ * hook in config.mts) instead of widening the page.
+ */
+.vp-doc .table-scroll {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.vp-doc .table-scroll:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: transparent;
+}
