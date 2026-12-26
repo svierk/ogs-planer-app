@@ -5,11 +5,11 @@
  * real main.js, which the harness of the tests starts with a fake Electron. The database is in a
  * temporary folder: the data of an installed app is never read or changed.
  */
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -27,14 +27,22 @@ const TYPES = {
 
 /** Serves the build. Close it with `server.close()`. */
 export async function startServer() {
+  // Only the files of the build can be requested: a request never becomes a path on the disk
+  const files = new Map(
+    readdirSync(build, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .map((file) => [file.slice(build.length).replaceAll(sep, '/'), file])
+  );
   const server = createServer((request, response) => {
-    const path = normalize(new URL(request.url, 'http://localhost').pathname);
+    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     // The routes of the app are no files, all of them are answered with the page
-    const file = extname(path) ? path : 'index.html';
-    try {
-      const content = readFileSync(join(build, file));
-      response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(content);
-    } catch {
+    const file = files.get(extname(path) ? path : '/index.html');
+    if (file) {
+      response
+        .writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' })
+        .end(readFileSync(file));
+    } else {
       response.writeHead(404).end();
     }
   });

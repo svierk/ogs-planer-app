@@ -139,18 +139,22 @@ async function shootUpdate(main) {
 async function shootSocialPreview() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
   const data = (file, type) => `data:${type};base64,${readFileSync(file).toString('base64')}`;
+  const regular = data(`${fonts}roboto-v30-latin-regular.woff2`, 'font/woff2');
+  const medium = data(`${fonts}roboto-v30-latin-500.woff2`, 'font/woff2');
+  const logo = data(icon, 'image/svg+xml');
+  const children = data(`${output}images/children.webp`, 'image/webp');
   await page.setContent(`<style>
-      @font-face { font-family: Roboto; font-weight: 400; src: url(${data(`${fonts}roboto-v30-latin-regular.woff2`, 'font/woff2')}); }
-      @font-face { font-family: Roboto; font-weight: 500; src: url(${data(`${fonts}roboto-v30-latin-500.woff2`, 'font/woff2')}); }
+      @font-face { font-family: Roboto; font-weight: 400; src: url(${regular}); }
+      @font-face { font-family: Roboto; font-weight: 500; src: url(${medium}); }
       body { margin: 0; height: 640px; overflow: hidden; background: #3f51b5; color: #fff; font-family: Roboto; }
       div { position: absolute; left: 64px; top: 150px; width: 440px; }
       h1 { margin: 24px 0 16px; font-size: 56px; font-weight: 500; }
       p { margin: 0; font-size: 27px; line-height: 1.45; }
       .app { position: absolute; left: 556px; top: 84px; height: 600px; border-radius: 8px; box-shadow: 0 0 0 1px #21328e; }
     </style>
-    <div><img src="${data(icon, 'image/svg+xml')}" width="104" alt="">
+    <div><img src="${logo}" width="104" alt="">
       <h1>OGS Planer</h1><p>Den offenen Ganztag der Grundschule planen. Kostenlos und ohne Konto.</p></div>
-    <img class="app" src="${data(`${output}images/children.webp`, 'image/webp')}" alt="">`);
+    <img class="app" src="${children}" alt="">`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${output}images/social-preview.png` });
 }
