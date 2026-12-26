@@ -7,6 +7,8 @@
 
 Planungstool für den Ganztagsbereich einer Grundschule
 
+**[Dokumentation](https://svierk.github.io/ogs-planer-app/)** · [Die erste Liste](https://svierk.github.io/ogs-planer-app/quick-start) · [Listen erstellen](https://svierk.github.io/ogs-planer-app/lists/) · [Datenschutz und Sicherung](https://svierk.github.io/ogs-planer-app/data) · [Kurzvideo](https://svierk.github.io/ogs-planer-app/#kurzvideo)
+
 ## Vorschau
 
 <img src="./preview.webp" alt="preview" width="700">
@@ -113,6 +115,21 @@ Das Icon hat eine einzige Quelle: `build/icons/icon.svg`. Toolbar, Favicon und d
 npx @tauri-apps/cli icon build/icons/icon.svg --output tmp/icons
 cp tmp/icons/icon.{icns,ico,png} build/icons/
 ```
+
+Die Dokumentation verwendet eine Kopie, die `npm run docs:screenshots` aktualisiert.
+
+### Dokumentation
+
+Die [Dokumentation](https://svierk.github.io/ogs-planer-app/) entsteht mit [VitePress](https://vitepress.dev/) aus dem Ordner `docs/` und wird bei jeder Änderung auf `main` veröffentlicht.
+
+| Befehl                     | Funktion                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| `npm run docs:dev`         | Dokumentation lokal anzeigen                                                   |
+| `npm run docs:build`       | Dokumentation bauen, meldet auch tote Links                                    |
+| `npm run docs:screenshots` | Bilder und Datei der Beispielschule neu erzeugen, benötigt Google Chrome       |
+| `npm run test:docs`        | Skripte der Dokumentation testen                                               |
+
+Die Bilder zeigen eine erfundene Beispielschule (`scripts/docs/example-school.mjs`) und müssen nach Änderungen an der Oberfläche neu erzeugt werden. Das Skript startet die App mit einer eigenen, temporären Datenbank. Die Daten einer installierten App bleiben unberührt.
 
 ### Code Formatierung
 
