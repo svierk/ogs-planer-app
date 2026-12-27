@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
+import { DesktopBridge } from './models/desktop-bridge';
 import { ToasterComponent } from './components/toaster/toaster.component';
 import { DbService } from './services/db.service';
 
@@ -60,5 +61,33 @@ describe('AppComponent', () => {
     await vi.waitFor(() => {
       expect(openSpy).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('should open the documentation', () => {
+    // given
+    const openDocumentation = vi.fn().mockResolvedValue(undefined);
+    app.bridge = { openDocumentation } as Partial<DesktopBridge> as DesktopBridge;
+
+    // when
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.documentation')?.click();
+
+    // then
+    expect(openDocumentation).toHaveBeenCalledTimes(1);
+  });
+
+  it('should name the address when the documentation cannot be opened', async () => {
+    // given
+    const openDocumentation = vi.fn().mockRejectedValue(new Error('no browser'));
+    app.bridge = { openDocumentation } as Partial<DesktopBridge> as DesktopBridge;
+    const toastSpy = vi.spyOn(app.toastService, 'showErrorToast').mockReturnValue(undefined);
+
+    // when
+    await app.openDocumentation();
+
+    // then
+    expect(toastSpy).toHaveBeenCalledWith(
+      'Öffnen fehlgeschlagen',
+      expect.stringContaining('svierk.github.io/ogs-planer-app')
+    );
   });
 });

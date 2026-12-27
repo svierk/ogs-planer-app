@@ -318,3 +318,13 @@ describe('updates', () => {
     ]);
   });
 });
+
+describe('documentation', () => {
+  it('opens only the documentation of the app', () => {
+    app = startApp(userData);
+
+    app.electron.ipcMain.invoke('openDocumentation', 'https://example.com');
+
+    assert.deepEqual(app.electron.called('openExternal'), [['https://svierk.github.io/ogs-planer-app/']]);
+  });
+});

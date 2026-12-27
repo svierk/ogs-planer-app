@@ -58,4 +58,5 @@ contextBridge.exposeInMainWorld('ogsPlaner', {
   installUpdate: () => ipcRenderer.invoke('installUpdate'),
   restartForUpdate: () => ipcRenderer.invoke('restartForUpdate'),
   openDownloadPage: () => ipcRenderer.invoke('openDownloadPage'),
+  openDocumentation: () => ipcRenderer.invoke('openDocumentation'),
 });
