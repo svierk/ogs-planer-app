@@ -108,6 +108,7 @@ export async function connectApp(page, main, { installable = false } = {}) {
       installUpdate: invoke('installUpdate'),
       restartForUpdate: invoke('restartForUpdate'),
       openDownloadPage: invoke('openDownloadPage'),
+      openDocumentation: invoke('openDocumentation'),
     };
   });
 }

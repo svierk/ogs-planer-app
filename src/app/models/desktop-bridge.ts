@@ -21,4 +21,5 @@ export interface DesktopBridge {
   installUpdate(): Promise<void>;
   restartForUpdate(): Promise<void>;
   openDownloadPage(): Promise<void>;
+  openDocumentation(): Promise<void>;
 }

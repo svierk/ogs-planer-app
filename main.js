@@ -211,6 +211,11 @@ ipcMain.handle('restartForUpdate', () => autoUpdater.quitAndInstall());
 // The address is fixed here, so the page cannot open anything else.
 ipcMain.handle('openDownloadPage', () => shell.openExternal(loadUpdates().DOWNLOAD_URL));
 
+// ##### DOCUMENTATION #####
+
+// Opens in the browser. The address is fixed here for the same reason.
+ipcMain.handle('openDocumentation', () => shell.openExternal('https://svierk.github.io/ogs-planer-app/'));
+
 // ##### CHILDREN DB ACTIONS #####
 
 ipcMain.on('getChildren', () => {
